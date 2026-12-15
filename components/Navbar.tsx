@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useLocale, useTranslations } from "next-intl";
 import { Menu, X, ArrowRight, ChevronDown, ShoppingBag } from "lucide-react";
 import { VENDIMIA_HUB } from "@/data/activities";
+import { SUSTENTABILIDAD_PATH } from "@/data/sustentabilidad";
 import { routing } from "@/i18n/routing";
 import { useCart } from "@/lib/cart";
 import ActivitiesMenu from "./ActivitiesMenu";
@@ -50,6 +51,7 @@ export default function Navbar() {
     { href: "/actividades", label: t("actividades") },
     { href: "/vinos", label: t("vinos") },
     { href: "/staff", label: t("staff") },
+    { href: SUSTENTABILIDAD_PATH, label: t("sustentabilidad") },
     { href: "/contacto", label: t("contacto") },
   ];
 
@@ -82,6 +84,7 @@ export default function Navbar() {
     pathname.startsWith(`${homePath}/actividades`) ||
     pathname === `${homePath}/vinos` ||
     pathname === `${homePath}/staff` ||
+    pathname === `${homePath}${SUSTENTABILIDAD_PATH}` ||
     pathname === `${homePath}/contacto`;
 
   useEffect(() => {

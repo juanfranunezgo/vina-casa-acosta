@@ -109,6 +109,7 @@ export default async function Footer() {
         { label: tNav("tienda"), href: lp("/tienda") },
         { label: tNav("historia"), href: lp("/historia") },
         { label: tNav("staff"), href: lp("/staff") },
+        { label: tNav("sustentabilidad"), href: lp("/sustentabilidad") },
         { label: tNav("contacto"), href: lp("/contacto") },
       ],
     },

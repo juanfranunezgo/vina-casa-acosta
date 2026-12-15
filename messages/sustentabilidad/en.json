@@ -1,0 +1,91 @@
+{
+  "title": "Sustainability at Viña Casa Acosta",
+  "metaTitle": "Sustainability",
+  "description": "We recycle glass with neighbors and shops in San Vicente de Tagua Tagua, with certificates from Verallia, and we plant quillay trees at the vineyard.",
+  "breadcrumbs": "Breadcrumb",
+  "contents": "Page sections",
+  "sections": {
+    "glass": "Glass",
+    "certificates": "Certificates",
+    "trees": "Trees"
+  },
+  "heroTitle": "We recycle glass with our neighbors and plant native trees. Here are the numbers and the certificates.",
+  "heroAlt": "Autumn vines at Viña Casa Acosta",
+  "glass": {
+    "tag": "Glass recycling",
+    "title": "Glass from the vineyard and from our neighbors",
+    "intro": "We gather the glass the vineyard generates and extend the effort to three community drop-off points: the Megaahorro supermarket in Rastrojos, the JR supermarket and Villa La Dehesa. With the help of neighbors and shops, we recover glass and hand it to Verallia, which receives it as raw material to make new containers.",
+    "process": "Recycling glass reduces the extraction of raw materials (sand, soda ash and limestone), lowers the energy needed to make new containers and, with it, the CO₂ emissions of the process.",
+    "photoAlt": "Glass gathered at the vineyard to be delivered for recycling",
+    "kilos": "{kilos} kg",
+    "tons": "≈ {tons} t",
+    "indicators": {
+      "kilos": {
+        "label": "Glass delivered for recycling",
+        "note": "A joint result of the vineyard and the community."
+      },
+      "savings": {
+        "label": "Potential savings in virgin raw materials",
+        "note": "A reference estimate based on the average published by Verallia."
+      },
+      "points": {
+        "label": "{count, plural, one {Community drop-off point} other {Community drop-off points}}",
+        "note": "A nearby network connecting neighbors, shops and the vineyard."
+      }
+    },
+    "goToCertificates": "See shipments and certificates",
+    "period": "Documented total since {first}. Last certified shipment: {last}.",
+    "method": "A reference estimate based on the average published by Verallia: 1.2 tons of virgin raw materials for every ton of recycled glass. It is not a measurement of our own shipments, nor the vineyard's carbon footprint.",
+    "source": "Verallia's methodology",
+    "locationsTitle": "Where to leave your glass",
+    "locationsIntro": "They are places near the vineyard and part of our daily life. Villa La Dehesa is also home to some of our workers.",
+    "locations": {
+      "megaahorro": {
+        "name": "Megaahorro supermarket",
+        "note": "Rastrojos"
+      },
+      "jr": {
+        "name": "JR supermarket",
+        "note": "Near the vineyard"
+      },
+      "dehesa": {
+        "name": "Villa La Dehesa",
+        "note": "A neighboring community and home to part of our team"
+      }
+    },
+    "containerAlt": "Glass container: {place}",
+    "map": "See {place} on the map",
+    "recordsTitle": "Shipments and certificates",
+    "recordsIntro": "Each shipment goes into a record open to anyone who wants to follow our progress. Here you can check the amounts, the dates and the certificates that back up the reception and the destination of the recovered glass.",
+    "recordsCaption": "Glass shipments certified by Verallia",
+    "certificate": "View certificate No. {number}",
+    "view": "Open certificate No. {number} (PDF, new tab)",
+    "download": "Download certificate No. {number} (PDF)",
+    "total": "Total documented",
+    "joint": "The total is the joint result of the vineyard and the community drop-off points. No amount is attributed to each point separately.",
+    "thanks": "The result is shared, like the land we want to look after. Thank you to the neighbors, shops and workers who give glass a new life.",
+    "downloadShort": "Download PDF"
+  },
+  "trees": {
+    "tag": "Planting",
+    "title": "Native trees and biodiversity",
+    "landscape": "The landscape around the vineyard is also part of what we want to cultivate.",
+    "start": "We started in {year} with {count} quillay trees and want to continue with peumo and other native species, chosen for the conditions of each spot.",
+    "habitat": "We want to enrich the vegetation around us and give wildlife more space and resources as the trees grow. The quillay will flower in the future and could feed bees and other insects.",
+    "follow": "Each new planting is added to this record. We will share the species, the amounts and how they develop, because the work goes on after a tree is in the ground: we have to look after its establishment and growth.",
+    "photoAlt": "Quillay trees planted at the vineyard",
+    "indicator": "Native trees planted since {year}",
+    "scope": "The figure counts trees planted, not trees alive or established. Survival and replacements are recorded separately.",
+    "speciesTitle": "Trees planted by species",
+    "total": "Total native trees planted",
+    "records": "See our plantings",
+    "record": "{count, plural, one {# tree planted} other {# trees planted}}",
+    "replacement": "{count, plural, one {# replacement tree} other {# replacement trees}}",
+    "survivors": "{count, plural, one {# living tree recorded} other {# living trees recorded}}",
+    "recordPhotoAlt": "Planting of {species}, photo {number}"
+  },
+  "contact": {
+    "text": "Want to drop off glass, or to know how we do it? Write to us and we'll tell you.",
+    "button": "Write to us"
+  }
+}

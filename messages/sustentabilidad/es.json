@@ -1,0 +1,91 @@
+{
+  "title": "Sustentabilidad en Viña Casa Acosta",
+  "metaTitle": "Sustentabilidad",
+  "description": "Reciclamos vidrio con vecinos y comercios de San Vicente de Tagua Tagua, con certificados de Verallia, y plantamos quillayes en la viña.",
+  "breadcrumbs": "Ruta de navegación",
+  "contents": "Secciones de la página",
+  "sections": {
+    "glass": "Vidrio",
+    "certificates": "Certificados",
+    "trees": "Árboles"
+  },
+  "heroTitle": "Reciclamos vidrio con los vecinos y plantamos árboles nativos. Acá están las cifras y los certificados.",
+  "heroAlt": "Parras otoñales de Viña Casa Acosta",
+  "glass": {
+    "tag": "Reciclaje de vidrio",
+    "title": "El vidrio de la viña y de los vecinos",
+    "intro": "Reunimos el vidrio que genera la viña y lo extendemos a tres puntos de recolección comunitarios: el supermercado Megaahorro de Rastrojos, el supermercado JR y la Villa La Dehesa. Con la participación de vecinos y comercios, recuperamos vidrio y lo entregamos a Verallia, que lo recibe como materia prima para fabricar envases nuevos.",
+    "process": "Reciclar vidrio reduce la extracción de materias primas (arena, carbonato de sodio y caliza), baja la energía que se necesita para fabricar envases nuevos y, con eso, las emisiones de CO₂ del proceso.",
+    "photoAlt": "Vidrio reunido en la viña para entregarlo a reciclaje",
+    "kilos": "{kilos} kg",
+    "tons": "≈ {tons} t",
+    "indicators": {
+      "kilos": {
+        "label": "Vidrio entregado para reciclaje",
+        "note": "Resultado conjunto de la viña y la comunidad."
+      },
+      "savings": {
+        "label": "Ahorro potencial de materias primas vírgenes",
+        "note": "Estimación referencial basada en el promedio publicado por Verallia."
+      },
+      "points": {
+        "label": "{count, plural, one {Punto de recolección comunitario} other {Puntos de recolección comunitarios}}",
+        "note": "Una red cercana que conecta a vecinos, comercios y viña."
+      }
+    },
+    "goToCertificates": "Ver entregas y certificados",
+    "period": "Acumulado documentado desde {first}. Última entrega certificada: {last}.",
+    "method": "Estimación referencial basada en el promedio publicado por Verallia: 1,2 toneladas de materias primas vírgenes por cada tonelada de vidrio reciclado. No corresponde a una medición específica de nuestras entregas ni a la huella de carbono de la viña.",
+    "source": "Metodología de Verallia",
+    "locationsTitle": "Dónde dejar el vidrio",
+    "locationsIntro": "Son lugares cercanos a la viña y parte de nuestra vida cotidiana. La Villa La Dehesa, además, es el hogar de algunos de nuestros trabajadores.",
+    "locations": {
+      "megaahorro": {
+        "name": "Supermercado Megaahorro",
+        "note": "Rastrojos"
+      },
+      "jr": {
+        "name": "Supermercado JR",
+        "note": "En el entorno de la viña"
+      },
+      "dehesa": {
+        "name": "Villa La Dehesa",
+        "note": "Comunidad vecina y hogar de parte de nuestro equipo"
+      }
+    },
+    "containerAlt": "Contenedor de vidrio: {place}",
+    "map": "Ver {place} en el mapa",
+    "recordsTitle": "Entregas y certificados",
+    "recordsIntro": "Cada entrega queda en un registro abierto a quien quiera conocer el avance. Acá puedes revisar las cantidades, las fechas y los certificados que respaldan la recepción y el destino del vidrio recuperado.",
+    "recordsCaption": "Entregas de vidrio certificadas por Verallia",
+    "certificate": "Ver certificado N.º {number}",
+    "view": "Abrir certificado N.º {number} (PDF, nueva pestaña)",
+    "download": "Descargar certificado N.º {number} (PDF)",
+    "total": "Total documentado",
+    "joint": "El total es el resultado conjunto de la viña y los puntos de recolección comunitarios. No se atribuye una cantidad a cada punto por separado.",
+    "thanks": "El resultado es compartido, igual que el territorio que queremos cuidar. Gracias a los vecinos, comercios y trabajadores que hacen posible que el vidrio tenga una nueva vida.",
+    "downloadShort": "Descargar PDF"
+  },
+  "trees": {
+    "tag": "Plantación",
+    "title": "Árboles nativos y biodiversidad",
+    "landscape": "El paisaje que rodea la viña también es parte de lo que queremos cultivar.",
+    "start": "Empezamos en {year} con {count} quillayes y queremos seguir con peumos y otras especies nativas, elegidas según las condiciones de cada lugar.",
+    "habitat": "Buscamos enriquecer la vegetación del entorno y dar más espacios y recursos a la vida silvestre a medida que los árboles crezcan. El quillay florecerá en el futuro y podrá dar alimento a abejas y otros insectos.",
+    "follow": "Cada plantación nueva se suma a este registro. Vamos a compartir las especies, las cantidades y cómo evolucionan, porque el trabajo sigue después de poner el árbol en la tierra: hay que acompañar su establecimiento y su crecimiento.",
+    "photoAlt": "Quillayes plantados en la viña",
+    "indicator": "Árboles nativos plantados desde {year}",
+    "scope": "La cifra cuenta árboles plantados, no árboles vivos ni establecidos. La supervivencia y las reposiciones se registran por separado.",
+    "speciesTitle": "Árboles plantados por especie",
+    "total": "Total de árboles nativos plantados",
+    "records": "Ver nuestras plantaciones",
+    "record": "{count, plural, one {# árbol plantado} other {# árboles plantados}}",
+    "replacement": "{count, plural, one {# árbol de reposición} other {# árboles de reposición}}",
+    "survivors": "{count, plural, one {# árbol vivo registrado} other {# árboles vivos registrados}}",
+    "recordPhotoAlt": "Plantación de {species}, foto {number}"
+  },
+  "contact": {
+    "text": "¿Quieres dejar vidrio, o saber cómo lo hacemos? Escríbenos y te contamos.",
+    "button": "Escribirnos"
+  }
+}

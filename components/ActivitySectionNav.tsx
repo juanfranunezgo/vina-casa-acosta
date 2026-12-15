@@ -8,8 +8,8 @@ type Item = { id: string; label: string };
 type Props = {
   /** Secciones en el orden de la página. */
   items: Item[];
-  /** La reserva: va aparte, como botón vino, y cierra la píldora. */
-  cta: Item;
+  /** En páginas de reserva, la acción va aparte como botón vino. */
+  cta?: Item;
   aria: string;
 };
 
@@ -61,7 +61,7 @@ export default function ActivitySectionNav({ items, cta, aria }: Props) {
   const itemRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
   useEffect(() => {
-    const sections = [...items, cta]
+    const sections = (cta ? [...items, cta] : items)
       .map((item) => document.getElementById(item.id))
       .filter((element): element is HTMLElement => element !== null);
     if (!sections.length) return;
@@ -179,7 +179,7 @@ export default function ActivitySectionNav({ items, cta, aria }: Props) {
               </li>
             );
           })}
-          <li className="relative z-10 max-md:ml-0.5 md:ml-1">
+          {cta && <li className="relative z-10 max-md:ml-0.5 md:ml-1">
             <a
               href={`#${cta.id}`}
               aria-current={active === cta.id ? "location" : undefined}
@@ -189,7 +189,7 @@ export default function ActivitySectionNav({ items, cta, aria }: Props) {
               {cta.label}
               <ArrowDown className="hidden h-4 w-4 sm:block" aria-hidden="true" />
             </a>
-          </li>
+          </li>}
         </ul>
       </nav>
     </div>

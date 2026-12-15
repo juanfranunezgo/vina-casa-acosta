@@ -1,0 +1,91 @@
+{
+  "title": "Sustentabilidade na Viña Casa Acosta",
+  "metaTitle": "Sustentabilidade",
+  "description": "Reciclamos vidro com vizinhos e comércios de San Vicente de Tagua Tagua, com certificados da Verallia, e plantamos quilaias na vinícola.",
+  "breadcrumbs": "Caminho de navegação",
+  "contents": "Seções da página",
+  "sections": {
+    "glass": "Vidro",
+    "certificates": "Certificados",
+    "trees": "Árvores"
+  },
+  "heroTitle": "Reciclamos vidro com os vizinhos e plantamos árvores nativas. Aqui estão os números e os certificados.",
+  "heroAlt": "Parreiras outonais da Viña Casa Acosta",
+  "glass": {
+    "tag": "Reciclagem de vidro",
+    "title": "O vidro da vinícola e o dos vizinhos",
+    "intro": "Reunimos o vidro que a vinícola gera e estendemos o esforço a três pontos de coleta comunitários: o supermercado Megaahorro de Rastrojos, o supermercado JR e a Villa La Dehesa. Com a participação de vizinhos e comércios, recuperamos vidro e entregamos à Verallia, que o recebe como matéria-prima para fabricar embalagens novas.",
+    "process": "Reciclar vidro reduz a extração de matérias-primas (areia, barrilha e calcário), diminui a energia necessária para fabricar embalagens novas e, com isso, as emissões de CO₂ do processo.",
+    "photoAlt": "Vidro reunido na vinícola para entregar à reciclagem",
+    "kilos": "{kilos} kg",
+    "tons": "≈ {tons} t",
+    "indicators": {
+      "kilos": {
+        "label": "Vidro entregue para reciclagem",
+        "note": "Resultado conjunto da vinícola e da comunidade."
+      },
+      "savings": {
+        "label": "Economia potencial de matérias-primas virgens",
+        "note": "Estimativa de referência baseada na média publicada pela Verallia."
+      },
+      "points": {
+        "label": "{count, plural, one {Ponto de coleta comunitário} other {Pontos de coleta comunitários}}",
+        "note": "Uma rede próxima que conecta vizinhos, comércios e vinícola."
+      }
+    },
+    "goToCertificates": "Ver entregas e certificados",
+    "period": "Acumulado documentado desde {first}. Última entrega certificada: {last}.",
+    "method": "Estimativa de referência baseada na média publicada pela Verallia: 1,2 tonelada de matérias-primas virgens para cada tonelada de vidro reciclado. Não corresponde a uma medição específica das nossas entregas nem à pegada de carbono da vinícola.",
+    "source": "Metodologia da Verallia",
+    "locationsTitle": "Onde deixar o vidro",
+    "locationsIntro": "São lugares próximos à vinícola e parte do nosso dia a dia. A Villa La Dehesa, além disso, é a casa de alguns dos nossos trabalhadores.",
+    "locations": {
+      "megaahorro": {
+        "name": "Supermercado Megaahorro",
+        "note": "Rastrojos"
+      },
+      "jr": {
+        "name": "Supermercado JR",
+        "note": "Perto da vinícola"
+      },
+      "dehesa": {
+        "name": "Villa La Dehesa",
+        "note": "Comunidade vizinha e lar de parte da nossa equipe"
+      }
+    },
+    "containerAlt": "Contêiner de vidro: {place}",
+    "map": "Ver {place} no mapa",
+    "recordsTitle": "Entregas e certificados",
+    "recordsIntro": "Cada entrega fica em um registro aberto a quem quiser acompanhar o avanço. Aqui você pode conferir as quantidades, as datas e os certificados que comprovam o recebimento e o destino do vidro recuperado.",
+    "recordsCaption": "Entregas de vidro certificadas pela Verallia",
+    "certificate": "Ver certificado N.º {number}",
+    "view": "Abrir certificado N.º {number} (PDF, nova aba)",
+    "download": "Baixar certificado N.º {number} (PDF)",
+    "total": "Total documentado",
+    "joint": "O total é o resultado conjunto da vinícola e dos pontos de coleta comunitários. Não se atribui uma quantidade a cada ponto separadamente.",
+    "thanks": "O resultado é compartilhado, como o território que queremos cuidar. Obrigado aos vizinhos, comércios e trabalhadores que dão uma nova vida ao vidro.",
+    "downloadShort": "Baixar PDF"
+  },
+  "trees": {
+    "tag": "Plantio",
+    "title": "Árvores nativas e biodiversidade",
+    "landscape": "A paisagem que cerca a vinícola também faz parte do que queremos cultivar.",
+    "start": "Começamos em {year} com {count} quilaias e queremos continuar com peumos e outras espécies nativas, escolhidas conforme as condições de cada lugar.",
+    "habitat": "Queremos enriquecer a vegetação do entorno e dar mais espaço e recursos à vida silvestre à medida que as árvores crescerem. A quilaia vai florescer no futuro e poderá alimentar abelhas e outros insetos.",
+    "follow": "Cada novo plantio é somado a este registro. Vamos compartilhar as espécies, as quantidades e como evoluem, porque o trabalho continua depois de colocar a árvore na terra: é preciso acompanhar seu estabelecimento e crescimento.",
+    "photoAlt": "Quilaias plantadas na vinícola",
+    "indicator": "Árvores nativas plantadas desde {year}",
+    "scope": "O número conta árvores plantadas, não árvores vivas nem estabelecidas. A sobrevivência e as reposições são registradas à parte.",
+    "speciesTitle": "Árvores plantadas por espécie",
+    "total": "Total de árvores nativas plantadas",
+    "records": "Ver nossos plantios",
+    "record": "{count, plural, one {# árvore plantada} other {# árvores plantadas}}",
+    "replacement": "{count, plural, one {# árvore de reposição} other {# árvores de reposição}}",
+    "survivors": "{count, plural, one {# árvore viva registrada} other {# árvores vivas registradas}}",
+    "recordPhotoAlt": "Plantio de {species}, foto {number}"
+  },
+  "contact": {
+    "text": "Quer deixar vidro, ou saber como fazemos? Escreva para nós e contamos.",
+    "button": "Escrever para nós"
+  }
+}
