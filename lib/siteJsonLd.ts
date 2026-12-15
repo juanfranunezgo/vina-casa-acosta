@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/siteUrl";
+import { SUSTENTABILIDAD_PATH } from "@/data/sustentabilidad";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE_E164,
@@ -190,6 +191,39 @@ export function buildHistoriaJsonLd(locale: string, copy: PageCopy) {
       inLanguage: locale,
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": WINERY_ID },
+    },
+  ]);
+}
+
+export function buildSustentabilidadJsonLd(
+  locale: string,
+  copy: PageCopy,
+  breadcrumbs: { href: string; label: string }[],
+) {
+  const url = `${SITE_URL}/${locale}${SUSTENTABILIDAD_PATH}`;
+  const breadcrumbId = `${url}#breadcrumb`;
+  return graph([
+    wineryNode(locale, copy.description),
+    {
+      "@type": "WebPage",
+      "@id": `${url}#page`,
+      url,
+      name: copy.name,
+      description: copy.description,
+      inLanguage: locale,
+      isPartOf: { "@id": WEBSITE_ID },
+      about: { "@id": WINERY_ID },
+      breadcrumb: { "@id": breadcrumbId },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
+      itemListElement: breadcrumbs.map(({ href, label }, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: label,
+        item: new URL(href, SITE_URL).href,
+      })),
     },
   ]);
 }

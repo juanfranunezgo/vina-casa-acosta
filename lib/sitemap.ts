@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { activities, activityPath, VENDIMIA_HUB } from "@/data/activities";
 import { WINE_CATEGORY } from "@/data/wines";
+import { SUSTENTABILIDAD_PATH } from "@/data/sustentabilidad";
 import { excludingOtherCategories } from "@/lib/afeleia/contract";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -30,6 +31,7 @@ export const STATIC_PATHS = [
   "/actividades",
   "/historia",
   "/staff",
+  SUSTENTABILIDAD_PATH,
   "/contacto",
 ] as const;
 

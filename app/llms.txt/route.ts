@@ -104,6 +104,7 @@ ${entrada("Tienda", `${es}/tienda`, "catálogo con precios y armado de pedido")}
 ${entrada("Actividades", `${es}/actividades`, "tours, talleres y experiencias")}
 ${entrada("Historia", `${es}/historia`, "tres generaciones de la familia Acosta")}
 ${entrada("Equipo", `${es}/staff`, "quiénes trabajan en la viña")}
+${entrada("Sustentabilidad", `${es}/sustentabilidad`, "reciclaje comunitario de vidrio, certificados de entrega y plantación de árboles nativos")}
 ${entrada("Contacto", `${es}/contacto`, "dirección, horario y formulario de visita")}
 
 ## Otros idiomas
