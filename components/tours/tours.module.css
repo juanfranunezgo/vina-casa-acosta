@@ -73,6 +73,7 @@
   isolation: isolate;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   height: clamp(660px, 100svh - 16px, 900px);
   margin: 8px;
@@ -226,7 +227,8 @@
 }
 .tiraDatos {
   display: grid;
-  grid-template-columns: auto auto;
+  /* La segunda columna parte en dos líneas antes de estirar la tira: en portugués no cabe en una. */
+  grid-template-columns: auto minmax(0, auto);
   align-content: center;
   align-items: end;
   justify-content: space-between;
@@ -238,7 +240,7 @@
   line-height: 1.35;
 }
 .tiraDatos > * {
-  white-space: nowrap;
+  white-space: normal;
 }
 .tiraDatos > :nth-child(even) {
   text-align: right;
@@ -265,6 +267,10 @@
   height: 92px;
   margin: 0 14px;
   border-top: 2px dotted color-mix(in srgb, var(--tinta) 38%, transparent);
+}
+/* El botón ya ocupa todo el ancho: con menos relleno, el texto en portugués también cabe. */
+.tiraCorte > a {
+  padding-inline: 12px;
 }
 .tiraDatos.tiraSola strong {
   font-size: 1.5rem;

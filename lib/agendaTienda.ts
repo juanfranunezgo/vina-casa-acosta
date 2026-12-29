@@ -88,7 +88,8 @@ export function crearTiendaAgenda({
 
 const tienda = crearTiendaAgenda({
   pedir: async () => (urlAgenda ? pedirAgenda(urlAgenda, pedirPorRed) : null),
-  ahora: () => performance.now(),
+  // No `performance.now()`, que puede no contar el rato con el celular dormido.
+  ahora: () => Date.now(),
   programar: (hacer, ms) => {
     const plazo = setTimeout(hacer, ms);
     return () => clearTimeout(plazo);

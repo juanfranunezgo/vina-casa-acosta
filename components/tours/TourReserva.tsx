@@ -50,11 +50,11 @@ const idError = (campo: CampoReserva) => `reserva-${campo}-error`;
 const conMayuscula = (texto: string) => texto.charAt(0).toLocaleUpperCase() + texto.slice(1);
 const urlWhatsApp = (mensaje: string) => `${CONTACT_WHATSAPP_URL}?text=${encodeURIComponent(mensaje)}`;
 
-function enfocar(id: string) {
-  const elemento = document.getElementById(id);
+function llevarA(elemento: HTMLElement | null) {
   elemento?.focus({ preventScroll: true });
   elemento?.scrollIntoView({ block: "center" });
 }
+const enfocar = (id: string) => llevarA(document.getElementById(id));
 
 /** Una etapa de la barra: hecha, la que toca, o por venir. */
 function Etapa({
@@ -185,7 +185,8 @@ export default function TourReserva({
         </div>
         {hojaWhatsApp(
           habiaEmpezado && (
-            <div role="alert" className={s.avisoCaja}>
+            // El formulario que tenía el foco ya no está, y la página se acortó: se la lleva hasta aquí.
+            <div ref={llevarA} tabIndex={-1} role="alert" className={s.avisoCaja}>
               {t("seApago")}
             </div>
           ),
