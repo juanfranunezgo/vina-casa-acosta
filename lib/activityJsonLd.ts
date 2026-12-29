@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/siteUrl";
+import { toursItemList, type TourEntry } from "@/lib/siteJsonLd";
 import {
   type Activity,
   activityPath,
@@ -117,6 +118,47 @@ export function buildActivityJsonLd(
     "@context": "https://schema.org",
     "@graph": [
       activityNode,
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: crumbs.map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: crumb.name,
+          item: crumb.item,
+        })),
+      },
+    ],
+  };
+}
+
+/** Structured data de la portada de los tres tours (`/actividades/tours`). */
+export function buildToursJsonLd(
+  locale: string,
+  copy: { name: string; description: string },
+  tours: TourEntry[],
+  crumbLabels: Crumbs,
+) {
+  const url = `${SITE_URL}/${locale}/actividades/tours`;
+  const crumbs = [
+    { name: crumbLabels.home, item: `${SITE_URL}/${locale}` },
+    { name: crumbLabels.activities, item: `${SITE_URL}/${locale}/actividades` },
+    { name: crumbLabels.category, item: url },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: copy.name,
+        description: copy.description,
+        inLanguage: locale,
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": WINERY_ID },
+      },
+      toursItemList(locale, copy.name, tours),
       {
         "@type": "BreadcrumbList",
         "@id": `${url}#breadcrumb`,

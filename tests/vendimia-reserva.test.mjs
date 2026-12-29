@@ -657,3 +657,35 @@ test("todos los textos que usa el formulario existen en los tres idiomas", async
     }
   }
 });
+
+test("la portada nunca parte diciendo que no hay fecha si la venta está abierta", async () => {
+  const { eventoVisible, leerNoticiaEvento } = await import("@/lib/vendimiaReserva");
+  const evento = { slug: "vendimia-2027" };
+  const otro = { slug: "vendimia-2028" };
+
+  // Mientras el navegador no sabe nada, vale lo que trajo el servidor, y si tampoco lo supo, no se
+  // concluye que no haya fecha.
+  assert.deepEqual(eventoVisible({ tipo: "sin_noticia" }, evento), { evento, sinFecha: false });
+  assert.deepEqual(eventoVisible({ tipo: "sin_noticia" }, null), { evento: null, sinFecha: false });
+  assert.deepEqual(eventoVisible({ tipo: "evento", evento: otro }, evento), { evento: otro, sinFecha: false });
+  assert.deepEqual(eventoVisible({ tipo: "ninguno" }, evento), { evento: null, sinFecha: true });
+
+  // Un corte de Afeleia esconde la clave `eventos` unos minutos: eso no es «no hay eventos».
+  assert.deepEqual(leerNoticiaEvento({ version: 1 }), { tipo: "sin_noticia" });
+  assert.deepEqual(leerNoticiaEvento(null), { tipo: "sin_noticia" });
+  assert.deepEqual(leerNoticiaEvento({ eventos: [] }), { tipo: "ninguno" });
+  // Con un evento roto tampoco se sabe: no se puede vender, pero no se dice que no hay fecha.
+  assert.deepEqual(leerNoticiaEvento({ eventos: [{ slug: "vendimia-2027" }] }), { tipo: "sin_noticia" });
+});
+
+test("la página de la vendimia trae el evento desde el servidor", async () => {
+  const pagina = await source("app/[locale]/actividades/vendimia/page.tsx");
+  assert.match(pagina, /await getEventoVendimia\(\)/);
+  assert.match(pagina, /<EventoVendimiaInicial evento=\{evento\}>/);
+  // Con el catálogo en la mano tiene que regenerarse como las demás: si no, la portada diría por un día
+  // que quedan cupos.
+  assert.match(pagina, /export const revalidate = 60;/);
+
+  const portada = await source("components/VendimiaHeroReserva.tsx");
+  assert.match(portada, /sinFecha \|\| !urlCheckoutVendimia \? t\("avisame"\) : t\("reservar"\)/);
+});

@@ -37,7 +37,8 @@ for (const [source, destination] of TOUR_MOVES) {
   });
 }
 
-const CATEGORY_PARENTS = ["tours", "talleres", "experiencias"];
+// La de tours ya tiene portada propia: ver `actividades-anclas.test.mjs`.
+const CATEGORY_PARENTS = ["talleres", "experiencias"];
 
 for (const category of CATEGORY_PARENTS) {
   test(`la URL padre /actividades/${category} redirige temporal`, () => {

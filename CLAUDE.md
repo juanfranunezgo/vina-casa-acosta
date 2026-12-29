@@ -76,7 +76,7 @@ público.
 
 ## Convenciones
 
-- **Botones**: usar siempre `components/ui/Button.tsx` (variants `primary` / `outline` / `ghost` / `glass` / `link`, sizes `sm` / `md` / `lg`). Renderiza como `<Link>` si recibe `href`, si no como `<button>`. No agregar estilos ad-hoc.
+- **Botones**: usar siempre `components/ui/Button.tsx` (variants `primary` / `outline` / `ghost` / `glass` / `link`, sizes `sm` / `md` / `lg`; en los tours, `tour` y `claro` con `pildora`). Renderiza como `<Link>` si recibe `href`, si no como `<button>`. No agregar estilos ad-hoc.
 - **Iconos**: solo `lucide-react`. No volver a importar Material Symbols. Para Instagram lucide no lo tiene con ese nombre — se usa `Camera` como fallback.
 - **Tipografía hero**: `clamp()` en CSS, no media queries. Una sola declaración cubre 375px–1920px.
 - **Precios**: `tabular-nums` para que no bailen al cambiar dígito. Formateo por locale (`es-CL` / `en-US` / `pt-BR`), moneda CLP en los tres.

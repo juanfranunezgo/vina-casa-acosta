@@ -2,7 +2,7 @@ import "./alias-hook.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const { buildActivityJsonLd } = await import("@/lib/activityJsonLd");
+const { buildActivityJsonLd, buildToursJsonLd } = await import("@/lib/activityJsonLd");
 
 /**
  * La regla que este test cuida: no se declara lo que la pagina no dice.
@@ -189,4 +189,24 @@ test("el indice y la ficha declaran la MISMA url para la misma actividad", () =>
   const [lista] = nodes(indice, "ItemList");
   const [productoFicha] = nodes(ficha, "Product");
   assert.equal(lista.itemListElement[0].item.url, productoFicha.url);
+});
+
+test("un tour sin precio va como Service en la lista, nunca como Product sin oferta", () => {
+  // Pasa cuando la agenda de Afeleia no publica el tour. El Product sin `offers` es el error critico
+  // de Search Console de agosto de 2026.
+  const sinPrecio = { ...ENTRADA, priceCLP: undefined };
+  const [lista] = nodes(buildActividadesJsonLd("es", COPY_INDICE, [sinPrecio]), "ItemList");
+  const { item } = lista.itemListElement[0];
+  assert.equal(item["@type"], "Service");
+  assert.equal(item.offers, undefined);
+  assert.ok(item.provider["@id"]);
+});
+
+test("la portada de los tours declara la misma lista que el indice y su propia miga", () => {
+  const portada = buildToursJsonLd("es", COPY_INDICE, [ENTRADA], CRUMBS);
+  const indice = buildActividadesJsonLd("es", COPY_INDICE, [ENTRADA]);
+  assert.deepEqual(nodes(portada, "ItemList"), nodes(indice, "ItemList"));
+  const [miga] = nodes(portada, "BreadcrumbList");
+  assert.equal(miga.itemListElement.length, 3);
+  assert.match(miga.itemListElement[2].item, /\/es\/actividades\/tours$/);
 });

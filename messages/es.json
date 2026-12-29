@@ -27,6 +27,10 @@
       "title": "Tours, talleres y vendimia en la viña",
       "description": "Tours guiados por los viñedos, talleres de cocina, vendimia y eventos privados en San Vicente de Tagua Tagua, a menos de 2 horas de Santiago."
     },
+    "tours": {
+      "title": "Tours por la viña: Ombú, Berá y Carménère",
+      "description": "Tres recorridos por el viñedo, la bodega y la sala de barricas de Viña Casa Acosta, con cata guiada, en San Vicente de Tagua Tagua. Elige tu día y tu hora."
+    },
     "contacto": {
       "title": "Cómo llegar y reservar tu visita",
       "description": "Estamos en Fundo El Llano, San Vicente de Tagua Tagua. Reserva tu visita, cotiza un evento o consulta por nuestros vinos."
@@ -475,15 +479,14 @@
       "title": "Nuestros tours",
       "subtitle": "Descubre el alma de Viña Casa Acosta a través de recorridos personalizados. Cada tour está diseñado para ofrecer una experiencia íntima y educativa.",
       "reserveStandard": "Reservar tour",
-      "reservePremium": "Reservar premium",
       "scheduleTitle": "Horarios",
-      "scheduleRegular": "Lunes a sábado · 10:00 – 18:00 hrs",
-      "scheduleExtended": "Jueves · 10:00 – 20:00 (horario extendido)",
-      "weekendTitle": "Domingos y feriados",
-      "weekendBody": "Solo con reserva previa · mínimo 6 personas.",
+      "scheduleRegular": "Todos los días",
+      "scheduleExtended": "Los tours parten entre las 10:00 y las 17:00",
+      "weekendTitle": "Con reserva",
+      "weekendBody": "Elige el día y la hora en la página de cada tour.",
       "planTitle": "Planifica tu visita",
-      "reservationsTitle": "Reservas",
-      "reservationsBody": "Coordina tu visita por WhatsApp."
+      "reservationsTitle": "¿Dudas?",
+      "reservationsBody": "Escríbenos por WhatsApp."
     },
     "experiences": {
       "eyebrow": "A lo largo del año",
@@ -533,9 +536,6 @@
       "whatIncludes": "¿Qué incluye?",
       "programTitle": "Programa de la jornada",
       "duringExperience": "Durante la experiencia disfrutarás de:",
-      "ticketsNote": "Cada punto es un ticket que canjeas el día de tu visita.",
-      "tastingLabel": "Degustación",
-      "pairingLabel": "Maridaje",
       "atCloseLabel": "Al cierre",
       "priceLabel": "Precio",
       "priceOnRequest": "Precio a consultar",
@@ -954,6 +954,137 @@
         }
       }
     },
+    "tours": {
+      "porPersona": "por persona",
+      "duracion": "{horas, plural, one {# hora} other {# horas}}{minutos, select, 0 {} 30 { y media} other { y {minutos} minutos}}",
+      "desdePersonas": "Desde {minimo, plural, one {# persona} other {# personas}}",
+      "porWhatsapp": "Reservas por WhatsApp",
+      "elegir": "Elegir día y hora",
+      "elegirHora": "Elegir hora",
+      "reservar": "Reservar",
+      "verTour": "Ver el tour",
+      "recorridoTitulo": "Así es el recorrido",
+      "antesTitulo": "Antes de venir",
+      "antes": {
+        "llegar": {
+          "titulo": "Cómo llegar",
+          "texto": "Fundo El Llano, lote 6, San Vicente de Tagua Tagua"
+        },
+        "grupo": {
+          "titulo": "Un grupo a la vez",
+          "texto": "No los juntamos con otras personas."
+        },
+        "cata": {
+          "titulo": "La cata es para adultos",
+          "texto": "Los menores de 18 años no pueden degustar. Ley N° 19.925."
+        },
+        "entrada": {
+          "titulo": "Tu entrada llega al correo",
+          "texto": "Apenas el pago queda confirmado."
+        }
+      },
+      "otrosTitulo": "Los otros dos tours",
+      "dudas": {
+        "titulo": "¿Te queda una duda?",
+        "texto": "Escríbenos y lo vemos juntos.",
+        "boton": "Escribir por WhatsApp",
+        "mensaje": "Hola, tengo una pregunta sobre los tours."
+      },
+      "portada": {
+        "titulo": "Tres tours por la viña",
+        "bajada": "Los tres pasan por el viñedo y la bodega. Cambia cuánto dura y qué vinos se prueban."
+      },
+      "reserva": {
+        "titulo": "Reserva tu hora",
+        "bajada": "Recibimos un grupo a la vez, así que esa hora es solo de ustedes.",
+        "personasTitulo": "¿Cuántos vienen?",
+        "personas": "Personas",
+        "adultos": "Adultos",
+        "menores": "Menores de 18",
+        "cadaUna": "{precio} cada una",
+        "cadaUno": "{precio} cada uno",
+        "sinCosto": "Sin costo",
+        "rango": "Cuenta a todos, también a los niños. Desde {minimo, plural, one {# persona} other {# personas}} y hasta {maximo}.",
+        "rangoConMenores": "Desde {minimo, plural, one {# persona} other {# personas}} y hasta {maximo}, contando a los menores.",
+        "quitar": "Quitar uno en {quien}",
+        "agregar": "Agregar uno en {quien}",
+        "diaTitulo": "¿Qué día?",
+        "mesAnterior": "Mes anterior",
+        "mesSiguiente": "Mes siguiente",
+        "antes": "¿Lo necesitas antes? <enlace>Escríbenos por WhatsApp</enlace>.",
+        "antesMensaje": "Hola, quiero reservar el {tour} con poca anticipación.",
+        "horaTitulo": "¿A qué hora?",
+        "eligeDia": "Elige primero el día.",
+        "hasta": "hasta las {hora}",
+        "buscandoHoras": "Buscando las horas libres…",
+        "horasListas": "{cuantas, plural, one {Queda # hora} other {Quedan # horas}} para el {dia}.",
+        "sinHoras": "Para el {dia} ya no quedan horas. Prueba con otro día.",
+        "horasFalla": "No pudimos ver las horas de ese día.",
+        "reintentar": "Volver a intentar",
+        "contactoTitulo": "¿A nombre de quién?",
+        "nombre": "Nombre",
+        "correo": "Correo",
+        "correoAyuda": "Ahí te llega la entrada.",
+        "telefono": "Teléfono",
+        "mensaje": "¿Algo que debamos saber? (opcional)",
+        "cuantos": "{cuantos, plural, one {# persona} other {# personas}}",
+        "cuantosConMenores": "{adultos, plural, one {# adulto} other {# adultos}} y {menores, plural, one {# menor} other {# menores}}",
+        "faltaDia": "Falta elegir el día y la hora.",
+        "faltaHora": "{dia}. Falta elegir la hora.",
+        "cuando": "{dia}, de {hora} a {termino}.",
+        "continuar": "Continuar al pago",
+        "abriendo": "Abriendo el pago…",
+        "nota": "En el paso siguiente revisas el total y pagas. Tu hora queda guardada cuando aprietas Pagar.",
+        "condiciones": "Condiciones del tour",
+        "terminos": "Términos generales",
+        "terminosYCondiciones": "Términos y condiciones",
+        "privacidad": "Política de privacidad",
+        "errores": {
+          "personas": "Revisa cuántos vienen.",
+          "fecha": "Elige el día de tu visita.",
+          "hora": "Elige una hora.",
+          "nombre": {
+            "requerido": "Escribe el nombre de quien reserva.",
+            "enlace": "El nombre no puede llevar un enlace.",
+            "muy_largo": "Ese nombre es muy largo.",
+            "formato": "Revisa el nombre: le falta una letra o trae un signo que no se puede usar."
+          },
+          "email": {
+            "requerido": "Escribe tu correo: ahí te llega la entrada.",
+            "formato": "Revisa el correo: no parece completo."
+          },
+          "telefono": {
+            "requerido": "Escribe un teléfono de contacto.",
+            "formato": "Revisa el teléfono: lleva al menos 8 números."
+          },
+          "mensaje": {
+            "muy_largo": "El mensaje puede tener hasta {max} caracteres.",
+            "formato": "El mensaje trae un signo que no se puede usar."
+          }
+        },
+        "horaTomada": "Otra persona acaba de tomar las {hora}. Elige otra hora: tus datos siguen acá.",
+        "cambio": "El tour cambió mientras reservabas. Revisa lo que elegiste antes de continuar: tus datos siguen acá.",
+        "seApago": "Mientras elegías, este tour dejó de reservarse por esta página.",
+        "sinJavascript": "El calendario necesita JavaScript, y tu navegador lo tiene apagado.",
+        "respaldo": {
+          "titulo": "No pudimos abrir el pago",
+          "texto": "Tus datos siguen acá. Vuelve a intentar, o mándanos este mismo pedido por WhatsApp y te confirmamos la hora.",
+          "boton": "Reservar por WhatsApp",
+          "mensaje": "Hola, quiero reservar el {servicio}.\nDía: {fecha}\nHora: {hora}\nPersonas: {personas}"
+        },
+        "sinAgenda": {
+          "titulo": "Escríbenos y la coordinamos",
+          "texto": "Dinos qué día quieren venir y cuántos son. Te respondemos para confirmar la hora.",
+          "boton": "Escribir por WhatsApp",
+          "mensaje": "Hola, quiero reservar el {tour}.\nDía y hora: \nPersonas: "
+        },
+        "entrada": {
+          "nombre": "Tu nombre",
+          "dia": "El día que elijas",
+          "hora": "Tu hora"
+        }
+      }
+    },
     "items": {
       "pizzas": {
         "name": "Taller de Pizzas",
@@ -1066,22 +1197,7 @@
           "Tabla de maridaje"
         ],
         "tagline": "Introducción al mundo del vino en Casa Acosta",
-        "intro": "Una experiencia ideal para quienes desean conocer nuestra viña desde su origen, recorriendo nuestros viñedos de Carménère, bodega y sala de barricas, junto a una degustación guiada.",
         "duration": "2 horas",
-        "groupFrom": "Grupos desde 2 personas",
-        "reservationNote": "Ideal 1 día antes o según disponibilidad",
-        "includes": [
-          "Recepción en el Jardín de Variedades con copa de bienvenida, Berá Rosé Carménère.",
-          "Caminata entre viñedos (opcional).",
-          "Recorrido por la bodega, sala de vinificación y sala de barricas, con explicación completa del proceso productivo del vino, desde la vid hasta la copa.",
-          "Cata de vinos."
-        ],
-        "includesHighlight": "Tabla de maridaje",
-        "wines": [
-          "Degustación de 3 vinos de las líneas Ombú y/o Lajau."
-        ],
-        "pairing": "Tabla de maridaje incluida.",
-        "closing": "Podrás adquirir nuestros vinos directamente en la bodega.",
         "photos": {
           "hero": "Cuatro copas de vino tinto frente a botellas de Viña Casa Acosta, en la degustación del Tour Ombú, en San Vicente de Tagua Tagua",
           "barricas": "El anfitrión presenta los vinos a un grupo sentado frente a sus copas, en la sala de barricas",
@@ -1091,6 +1207,40 @@
           "mesa": "Mesa larga preparada para la degustación, con copas alineadas, tablas de bocados y hortensias",
           "taponadora": "Una visitante tapa una botella con una taponadora manual mientras el grupo observa",
           "bodega": "El anfitrión sostiene una botella en la bodega, entre los letreros de Viña Casa Acosta"
+        },
+        "tour": {
+          "bajada": "Las parras, la bodega y tres vinos con su tabla.",
+          "corto": "El viñedo, la bodega y tres vinos con tabla.",
+          "recorrido": "De la copa de bienvenida a la mesa. Cada parada va incluida en el precio.",
+          "pasos": [
+            {
+              "titulo": "Copa de bienvenida",
+              "texto": "Berá Rosé en el Jardín de Variedades."
+            },
+            {
+              "titulo": "Caminata entre las parras",
+              "texto": "Para conocer el viñedo de Carménère. Es opcional."
+            },
+            {
+              "titulo": "La bodega y las barricas",
+              "texto": "Cómo se hace el vino, desde la vid hasta la copa, en el lugar donde se hace."
+            },
+            {
+              "titulo": "Cata de tres vinos",
+              "texto": "De las líneas Ombú y/o Lajau, guiada copa por copa."
+            },
+            {
+              "titulo": "Tabla de maridaje",
+              "texto": "Para acompañar los vinos, en la mesa larga."
+            }
+          ],
+          "vinosTitulo": "Tres vinos y una copa de bienvenida",
+          "vinos": "Partes con Berá Rosé. Después vienen tres vinos de las líneas Ombú y/o Lajau. Si uno te gusta, lo compras ahí mismo en la bodega.",
+          "botellas": [
+            "Berá Rosé",
+            "Línea Ombú",
+            "Línea Lajau"
+          ]
         }
       },
       "bera": {
@@ -1106,24 +1256,7 @@
           "Tabla de maridaje"
         ],
         "tagline": "Una experiencia más profunda, con vino directo desde la barrica",
-        "intro": "Una experiencia más profunda y técnica, ideal para quienes desean explorar distintas expresiones del Carménère, desde la barrica hasta nuestras líneas más complejas.",
         "duration": "2 horas y 30 minutos",
-        "groupFrom": "Grupos desde 2 personas",
-        "reservationNote": "Ideal 1 día antes o según disponibilidad",
-        "includes": [
-          "Recepción en el Jardín de Variedades con copa de bienvenida, Berá Rosé Carménère.",
-          "Caminata entre viñedos (opcional).",
-          "Recorrido por la bodega, sala de vinificación y sala de barricas, con explicación completa del proceso productivo del vino, desde la vid hasta la copa.",
-          "Degustación directa desde barrica, para vivir el vino en su etapa de crianza.",
-          "Cata de vinos."
-        ],
-        "includesHighlight": "Tabla de maridaje",
-        "wines": [
-          "2 vinos de las líneas Lajau y/o Ombú.",
-          "1 vino Gran Reserva «Estación Francia»."
-        ],
-        "pairing": "Tabla de maridaje incluida.",
-        "closing": "Nuestros vinos estarán disponibles para la venta en la misma bodega.",
         "photos": {
           "hero": "Un grupo camina con copas de vino rosado por un camino bajo los árboles en flor, junto al anfitrión, en el Tour Berá de Viña Casa Acosta, en San Vicente de Tagua Tagua",
           "barrica": "Dos jóvenes sacan vino de la barrica con una pipeta de vidrio y lo sirven en una copa",
@@ -1131,6 +1264,40 @@
           "mesa": "Copas alineadas y una tabla de bocados sobre la mesa de degustación, a la luz de la ventana",
           "vinedo": "El anfitrión señala el viñedo con una copa de vino rosado en la mano",
           "pipeta": "Un visitante saca vino de la barrica con una pipeta y lo vierte en su copa"
+        },
+        "tour": {
+          "corto": "Suma vino directo de la barrica y un Gran Reserva.",
+          "recorrido": "De la copa de bienvenida a la mesa, con una parada para probar el vino en su barrica. Todo va incluido en el precio.",
+          "pasos": [
+            {
+              "titulo": "Copa de bienvenida",
+              "texto": "Berá Rosé en el Jardín de Variedades."
+            },
+            {
+              "titulo": "Caminata entre las parras",
+              "texto": "Para conocer el viñedo de Carménère. Es opcional."
+            },
+            {
+              "titulo": "La bodega y las barricas",
+              "texto": "Cómo se hace el vino, desde la vid hasta la copa, en el lugar donde se hace."
+            },
+            {
+              "titulo": "Vino directo de la barrica",
+              "texto": "Se saca con pipeta y se prueba ahí, mientras todavía se está criando."
+            },
+            {
+              "titulo": "Cata de tres vinos con tabla",
+              "texto": "Dos de las líneas Lajau y/o Ombú, y el Gran Reserva Estación Francia."
+            }
+          ],
+          "vinosTitulo": "Tres vinos, y uno que todavía está en la barrica",
+          "vinos": "Partes con Berá Rosé y pruebas el vino en crianza. En la mesa te esperan dos vinos de Lajau y/o Ombú y el Gran Reserva Estación Francia. Todos se pueden comprar en la bodega.",
+          "botellas": [
+            "Berá Rosé",
+            "Línea Ombú",
+            "Línea Lajau",
+            "Estación Francia"
+          ]
         }
       },
       "carmenere": {
@@ -1147,27 +1314,7 @@
           "Enfoque en ampelografía"
         ],
         "tagline": "Profundiza en nuestra cepa emblema",
-        "intro": "Un recorrido enfocado en la historia y características del Carménère, donde recorrerás a fondo su origen, morfología (ampelografía) y expresión en distintas líneas de vino.",
         "duration": "3 horas",
-        "groupFrom": "Grupos desde 4 personas",
-        "reservationNote": "Ideal 1 día antes o según disponibilidad",
-        "includes": [
-          "Recepción en el Jardín de Variedades con copa de bienvenida, Berá Rosé Carménère.",
-          "Paseo por el viñedo con enfoque en ampelografía: explicación técnica de la variedad Carménère y su historia en Casa Acosta.",
-          "Recorrido por la bodega, sala de vinificación y sala de barricas, con explicación completa del proceso productivo del vino, desde la vid hasta la copa.",
-          "Degustación directa desde barrica, para conocer el vino en su etapa de crianza.",
-          "Cata de vinos."
-        ],
-        "includesHighlight": "Tabla de maridaje",
-        "wines": [
-          "Carménère Reserva línea Ombú.",
-          "Ensamblaje Carménère línea Lajau.",
-          "Gran Reserva «Estación Francia».",
-          "Espumante Guidaí.",
-          "Yaráy Guá Late Harvest Carménère."
-        ],
-        "pairing": "Tabla de maridaje incluida.",
-        "closing": "Tendrás la opción de adquirir nuestros vinos directamente en la bodega.",
         "photos": {
           "hero": "El anfitrión conversa con un grupo de visitantes con copas de vino rosado frente a la bodega, en el Tour Carménère de Viña Casa Acosta, en San Vicente de Tagua Tagua",
           "granReserva": "Botella de Estación Francia Gran Reserva Carménère 2017 junto a dos copas de vino tinto",
@@ -1180,6 +1327,43 @@
           "cata": "El anfitrión huele una copa de vino tinto entre las barricas",
           "botella": "Manos sostienen una botella de vino frente a las barricas de la bodega",
           "barricaPipeta": "Una joven saca vino de la barrica con una pipeta de vidrio, junto a un visitante"
+        },
+        "tour": {
+          "bajada": "De la hoja de la parra a los cinco vinos de nuestra cepa.",
+          "corto": "Nuestra cepa a fondo y toda la colección.",
+          "recorrido": "Una sola cepa, de punta a cabo. Cada parada va incluida en el precio.",
+          "pasos": [
+            {
+              "titulo": "Copa de bienvenida",
+              "texto": "Berá Rosé en el Jardín de Variedades."
+            },
+            {
+              "titulo": "La parra de cerca",
+              "texto": "Aprendes a reconocer el Carménère por su hoja y su racimo, y su historia en Casa Acosta."
+            },
+            {
+              "titulo": "La bodega y las barricas",
+              "texto": "Cómo se hace el vino, desde la vid hasta la copa."
+            },
+            {
+              "titulo": "Directo de la barrica",
+              "texto": "Se saca con pipeta y se prueba mientras se está criando."
+            },
+            {
+              "titulo": "Cinco vinos con tabla",
+              "texto": "Del reserva al cosecha tardía, toda la colección en la mesa."
+            }
+          ],
+          "vinosTitulo": "La colección completa",
+          "vinos": "Nuestra cepa en cinco vinos: reserva, ensamblaje, Gran Reserva, espumante y cosecha tardía. Y antes, la copa de Berá Rosé. Todos se pueden comprar en la bodega.",
+          "botellas": [
+            "Berá Rosé",
+            "Ombú Reserva",
+            "Lajau",
+            "Estación Francia",
+            "Guidaí",
+            "Yaráy Guá"
+          ]
         }
       },
       "cosecha-tu-historia": {

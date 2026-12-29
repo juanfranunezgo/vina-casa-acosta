@@ -10,16 +10,9 @@ import {
   CalendarDays,
   Check,
   Wine,
-  Utensils,
   Grape,
   Star,
-  Ticket,
-  Footprints,
-  Leaf,
-  Warehouse,
-  Pipette,
   MessageCircle,
-  type LucideIcon,
 } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import Button from "@/components/ui/Button";
@@ -48,25 +41,9 @@ import {
   type ActivityPhoto,
 } from "@/data/activities";
 import { routing } from "@/i18n/routing";
-import { alternatesFor } from "@/lib/alternates";
+import { buildActivityMetadata } from "@/lib/activityMetadata";
 import JsonLd from "@/components/JsonLd";
 import { buildActivityJsonLd } from "@/lib/activityJsonLd";
-
-/**
- * Íconos de la lista "¿Qué incluye?", uno por ítem y en el MISMO orden que el
- * array `includes` de cada tour en `messages/*.json`. Si allá se agrega, quita
- * o reordena un ítem, hay que actualizar esta tabla: los ítems sobrantes caen
- * al tick genérico.
- */
-const includeIcons: Record<string, LucideIcon[]> = {
-  // copa de bienvenida · caminata · bodega y barricas · cata
-  "ombu": [Wine, Footprints, Warehouse, Grape],
-  // copa de bienvenida · caminata · bodega y barricas · desde barrica · cata
-  "bera": [Wine, Footprints, Warehouse, Pipette, Grape],
-  // copa de bienvenida · ampelografía · bodega y barricas · desde barrica · cata
-  "carmenere": [Wine, Leaf, Warehouse, Pipette, Grape],
-};
-
 
 /**
  * Parte "Con al menos 5 días de anticipación — coordinamos la fecha contigo" en
@@ -84,11 +61,14 @@ function splitNote(text: string): { value: string; note?: string } {
 
 export async function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
-    activities.map((activity) => ({
-      locale,
-      categoria: activity.category,
-      slug: activity.slug,
-    })),
+    activities
+      // Los tours tienen página propia (`actividades/tours/[slug]`): esa carpeta gana sobre esta.
+      .filter((activity) => activity.category !== "tours")
+      .map((activity) => ({
+        locale,
+        categoria: activity.category,
+        slug: activity.slug,
+      })),
   );
 }
 
@@ -96,63 +76,8 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/actividades/[categoria]/[slug]">): Promise<Metadata> {
   const { locale, categoria, slug } = await params;
-  const tour = getActivity(categoria, slug);
-  if (!tour) return { title: "—" };
-  const tTour = await getTranslations({ locale, namespace: "activities.items" });
-  const tMeta = await getTranslations({ locale, namespace: "metadata" });
-  const name = tTour(`${slug}.name`);
-  // El nombre de la actividad y su título en el buscador son cosas distintas.
-  // «Lágrimas de invierno» es el nombre y no dice qué es: era lo único que se
-  // leía en Google, y ahí nadie busca por nombre propio. `metaTitle` agrega las
-  // palabras que sí se escriben («la poda de la parra») sin tocar la página, que
-  // sigue mostrando el nombre. Por el mismo motivo el og se queda con el nombre:
-  // quien recibe el link por WhatsApp ya sabe de qué viña le hablan.
-  //
-  // Se pregunta con `has` porque next-intl NO falla cuando falta una clave:
-  // devuelve la ruta como texto, y el título del resultado diría
-  // «activities.items.yoga.metaTitle». La paridad la cubre
-  // `tests/actividades-i18n-parity.test.mjs`; esto es el cinturón.
-  const searchTitle = tTour.has(`${slug}.metaTitle`)
-    ? tTour(`${slug}.metaTitle`)
-    : name;
-  // Lo mismo con la descripción: la bajada del hero es una frase para leer
-  // bajo el título, no un resumen para el buscador. Donde la actividad trae
-  // una propia (el yoga, desde el documento de la viña), manda esa.
-  const description = tTour.has(`${slug}.metaDescription`)
-    ? tTour(`${slug}.metaDescription`)
-    : tTour(`${slug}.tagline`);
-  // `keywords` propias sólo donde la actividad las trae (el yoga, pedido de
-  // Juan Francisco). Google no usa esta etiqueta para posicionar; lo que
-  // posiciona "yoga cerca de San Fernando" es el título, la descripción y el
-  // texto visible, que llevan las mismas palabras. Sin ellas manda la lista
-  // general del layout.
-  const keywords = tTour.has(`${slug}.metaKeywords`)
-    ? tTour(`${slug}.metaKeywords`)
-    : undefined;
-  const heroAlt = tTour.has(`${slug}.photos.hero`) ? tTour(`${slug}.photos.hero`) : name;
-  const path = activityPath(tour);
-  // Ver la nota equivalente en vinos/[slug]: Open Graph no aplica la plantilla
-  // de `title`, así que el título completo va escrito.
-  const ogTitle = `${name} | ${tMeta("siteName")}`;
-  return {
-    title: searchTitle,
-    description,
-    ...(keywords && { keywords }),
-    alternates: alternatesFor(locale, path),
-    openGraph: {
-      type: "website",
-      title: ogTitle,
-      description,
-      url: `/${locale}${path}`,
-      images: [{ url: tour.image, alt: heroAlt }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: ogTitle,
-      description,
-      images: [tour.image],
-    },
-  };
+  const activity = getActivity(categoria, slug);
+  return activity ? buildActivityMetadata(locale, activity) : { title: "—" };
 }
 
 export default async function ActivityDetailPage({
@@ -232,10 +157,8 @@ export default async function ActivityDetailPage({
   )}`;
 
   /**
-   * Tres formas de contar lo mismo, y el catálogo del cliente las distingue:
+   * Dos formas de contar lo mismo, y el catálogo del cliente las distingue:
    *
-   * - Tours: `includes` es una lista de tickets canjeables, más los vinos y el
-   *   maridaje. El aviso de tickets solo aplica acá.
    * - Talleres: `includes` es lo que el taller incluye —ingredientes, recetas
    *   impresas, jugos para menores—. No tiene orden y numerarlo lo haría leer
    *   como pasos de la jornada.
@@ -249,7 +172,6 @@ export default async function ActivityDetailPage({
    * clave como string. Sin este `Array.isArray` el `.map` de más abajo revienta
    * en pleno build con "map is not a function".
    */
-  const isTour = tour.category === "tours";
   const asList = (key: string) => {
     // `has` antes de `raw`: pedir una clave ausente NO lanza, pero next-intl
     // escribe un MISSING_MESSAGE en la consola del servidor igual. Como cada
@@ -263,10 +185,6 @@ export default async function ActivityDetailPage({
   };
 
   const includes = asList("includes");
-  // Último ítem de "¿Qué incluye?", destacado dentro de la misma lista.
-  const includesHighlight = isTour ? tTour(`${slug}.includesHighlight`) : "";
-  const wines = asList("wines");
-  const pairing = isTour ? tTour(`${slug}.pairing`) : "";
   const program = asList("program");
 
   /**
@@ -676,16 +594,6 @@ export default async function ActivityDetailPage({
                   )}
                 </>
               )}
-              {/* La lista de abajo son los tickets de la reserva: se canjean el
-                  día de la visita, así que conviene decirlo antes de leerla.
-                  Solo aplica a los tours — un taller no entrega tickets. */}
-              {isTour && (
-                <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-wine-accent/25 bg-wine-accent/5 px-4 py-2 font-body text-body-md text-wine-accent">
-                  <Ticket className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {t("ticketsNote")}
-                </p>
-              )}
-
               {/* Con horario manda `schedule`; si no, la lista numerada. Una
                   actividad no trae los dos: el test del yoga exige que el
                   `program` viejo se haya ido. */}
@@ -704,83 +612,29 @@ export default async function ActivityDetailPage({
                   filo, y sin esto se sale de las esquinas redondeadas. */}
               {includes.length > 0 && (
               <ul className="mb-10 overflow-hidden rounded-xl bg-surface-container-lowest border border-outline-variant/25 ambient-shadow divide-y divide-outline-variant/20">
-                {includes.map((item, i) => {
-                  const Icon = includeIcons[slug]?.[i] ?? Check;
+                {includes.map((item) => {
                   return (
                     <li
                       key={item}
                       className="flex items-start gap-3.5 px-5 py-4 font-body text-body-md text-on-surface"
                     >
                       <IconBadge size="sm" className="mt-0.5">
-                        <Icon />
+                        <Check />
                       </IconBadge>
                       {item}
                     </li>
                   );
                 })}
-                {/* Cierre de la lista: la tabla de maridaje va destacada. Solo
-                    los tours la tienen. */}
-                {isTour && (
-                  // El `pl` compensa los 3px del filete: con `px-5` a secas, el
-                  // icono de esta fila cae 3px a la derecha del de sus hermanas
-                  // y la columna de círculos se ve torcida.
-                  //
-                  // El círculo va tenue como los demás. La fila ya se distingue
-                  // por el fondo, el filete y la negrita; con el círculo en vino
-                  // sólido eran cuatro énfasis para un mismo renglón.
-                  <li className="flex items-start gap-3.5 bg-wine-accent/8 border-l-[3px] border-wine-accent pl-[17px] pr-5 py-4 font-body text-body-md font-semibold text-on-surface">
-                    <IconBadge size="sm" className="mt-0.5">
-                      <Utensils />
-                    </IconBadge>
-                    {includesHighlight}
-                  </li>
-                )}
               </ul>
               )}
 
-              {isTour && (
-                <>
-                  <div className="flex items-center gap-2.5 mb-4">
-                    <Wine className="h-5 w-5 text-wine-accent" aria-hidden="true" />
-                    <h3 className="font-body text-label-sm uppercase tracking-widest text-wine-accent">
-                      {t("tastingLabel")}
-                    </h3>
-                  </div>
-                  <ul className="space-y-2.5 mb-10">
-                    {wines.map((w) => (
-                      <li
-                        key={w}
-                        className="flex items-start gap-3 bg-surface-container-lowest rounded-md pl-4 pr-5 py-3.5 border-l-[3px] border-primary/70 shadow-[0_2px_10px_-6px_rgba(27,28,28,0.15)] font-body text-body-md text-on-surface"
-                      >
-                        <Grape className="h-4 w-4 text-wine-accent mt-1 shrink-0" aria-hidden="true" />
-                        {w}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              {/* Callout: el maridaje solo lo tienen los tours; el cierre, las
-                  que lo traen. Sin ninguno de los dos, la caja no se dibuja. */}
-              {(isTour || closing) && (
-                <div className="rounded-xl bg-primary/5 border border-primary/12 p-6 space-y-4">
-                  {isTour && (
-                    <p className="flex items-start gap-3 font-body text-body-md text-on-surface">
-                      <Utensils className="h-5 w-5 text-wine-accent mt-0.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        <span className="font-semibold">{t("pairingLabel")}:</span> {pairing}
-                      </span>
-                    </p>
-                  )}
-                  {closing && (
-                    <p className="flex items-start gap-3 font-body text-body-md text-on-surface">
-                      <Wine className="h-5 w-5 text-wine-accent mt-0.5 shrink-0" aria-hidden="true" />
-                      <span>
-                        <span className="font-semibold">{t("atCloseLabel")}:</span> {closing}
-                      </span>
-                    </p>
-                  )}
-                </div>
+              {closing && (
+                <p className="flex items-start gap-3 rounded-xl border border-primary/12 bg-primary/5 p-6 font-body text-body-md text-on-surface">
+                  <Wine className="h-5 w-5 text-wine-accent mt-0.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    <span className="font-semibold">{t("atCloseLabel")}:</span> {closing}
+                  </span>
+                </p>
               )}
             </Reveal>
           </div>

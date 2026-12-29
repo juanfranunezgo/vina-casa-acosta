@@ -349,7 +349,7 @@ export function buildStaffJsonLd(
   ]);
 }
 
-type TourEntry = {
+export type TourEntry = {
   slug: string;
   name: string;
   description: string;
@@ -399,38 +399,50 @@ export function buildActividadesJsonLd(
       isPartOf: { "@id": WEBSITE_ID },
       about: { "@id": WINERY_ID },
     },
-    {
-      "@type": "ItemList",
-      name: copy.name,
-      numberOfItems: tours.length,
-      itemListElement: tours.map((tour, index) => ({
+    toursItemList(locale, copy.name, tours),
+  ]);
+}
+
+/**
+ * La lista de los tres tours, la misma en el índice y en su portada (`/actividades/tours`).
+ *
+ * Con precio, cada uno va como `Product` con su `Offer`. Sin precio —cuando la agenda de Afeleia no
+ * publica el servicio— va como `Service`: un `Product` sin oferta es el error crítico de Search Console
+ * que se cuenta en `lib/activityJsonLd.ts`.
+ */
+export function toursItemList(locale: string, name: string, tours: TourEntry[]) {
+  return {
+    "@type": "ItemList",
+    name,
+    numberOfItems: tours.length,
+    itemListElement: tours.map((tour, index) => {
+      const url = `${SITE_URL}/${locale}${tour.path}`;
+      return {
         "@type": "ListItem",
         position: index + 1,
         item: {
-          "@type": "Product",
+          "@type": tour.priceCLP === undefined ? "Service" : "Product",
           name: tour.name,
           description: tour.description,
-          image: tour.image.startsWith("http")
-            ? tour.image
-            : `${SITE_URL}${tour.image}`,
-          url: `${SITE_URL}/${locale}${tour.path}`,
-          brand: { "@type": "Brand", name: "Viña Casa Acosta" },
+          image: tour.image.startsWith("http") ? tour.image : `${SITE_URL}${tour.image}`,
+          url,
           ...(tour.priceCLP === undefined
-            ? {}
+            ? { provider: { "@id": WINERY_ID } }
             : {
+                brand: { "@type": "Brand", name: "Viña Casa Acosta" },
                 offers: {
                   "@type": "Offer",
                   price: tour.priceCLP,
                   priceCurrency: "CLP",
                   availability: "https://schema.org/InStock",
-                  url: `${SITE_URL}/${locale}${tour.path}`,
+                  url,
                   seller: { "@id": WINERY_ID },
                 },
               }),
         },
-      })),
-    },
-  ]);
+      };
+    }),
+  };
 }
 
 /** Contacto: la página que da los datos del local. */

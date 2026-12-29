@@ -43,6 +43,8 @@ test("cada actividad declara una categoria conocida", () => {
 
 test("cada actividad declara un minimo de personas positivo", () => {
   for (const activity of activities) {
+    // El de los tours lo publica la agenda de Afeleia: ver `tours-pagina.test.mjs`.
+    if (activity.category === "tours") continue;
     assert.ok(Number.isInteger(activity.minPeople), activity.slug);
     assert.ok(activity.minPeople > 0, activity.slug);
   }
@@ -93,8 +95,8 @@ test("activitiesByCategory devuelve solo esa categoria", () => {
   }
 });
 
-test("los tours van de menor a mayor precio", () => {
-  // El orden fijo lo consume la grilla del indice y el submenu del navbar.
-  const prices = activitiesByCategory("tours").map((t) => t.priceCLP);
-  assert.deepEqual(prices, [...prices].sort((a, b) => a - b));
+test("los tours van del mas corto al mas completo", () => {
+  // El orden fijo lo consume la grilla del indice y el submenu del navbar. Era por precio, que hoy
+  // publica Afeleia: el orden es el mismo.
+  assert.deepEqual(activitiesByCategory("tours").map((t) => t.slug), ["ombu", "bera", "carmenere"]);
 });

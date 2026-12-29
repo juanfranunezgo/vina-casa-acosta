@@ -236,10 +236,11 @@ test("toda ruta que consume el catalogo declara su propio revalidate", async () 
     "app/[locale]/vinos/page.tsx",
     "app/[locale]/vinos/[slug]/page.tsx",
     "app/[locale]/tienda/page.tsx",
+    "app/[locale]/actividades/vendimia/page.tsx",
   ];
   for (const ruta of rutas) {
     const fuente = await readFile(path.join(ROOT, ruta), "utf8");
-    if (!/getCatalog|getCatalogMeta|getCatalogDefinitions|getWineBySlug/.test(fuente)) continue;
+    if (!/getCatalog|getCatalogMeta|getCatalogDefinitions|getWineBySlug|getEventoVendimia/.test(fuente)) continue;
     assert.match(
       fuente,
       /export const revalidate = 60/,

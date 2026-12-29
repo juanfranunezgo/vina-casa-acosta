@@ -4,7 +4,7 @@ Estado real del proyecto para quien lo retome (persona o agente). `CLAUDE.md` ex
 stack y las convenciones; este archivo explica **en qué punto está**, qué no funciona
 todavía y qué trampas ya se pagaron.
 
-Última actualización: 2026-08-20.
+Última actualización: 2026-12-29.
 
 ---
 
@@ -177,6 +177,58 @@ pone rojo hasta que la lista las reconozca.
   ciclo completo de poda a embotellado. Se transcribió tal cual; probablemente sean las
   horas de cada jornada.
 
+### Tours: página propia y reserva por hora (2026-12-29)
+
+Los tres tours salieron de la ficha general. Tienen su ruta (`actividades/tours/[slug]`), una portada
+que los reúne (`/actividades/tours`, que antes redirigía) y su reserva por hora contra la **agenda de
+Afeleia**. El contrato es «Reservas por hora» del manual de conexión, en el repo privado.
+
+- **Ningún precio, hora, mínimo, máximo ni fecha está en este repo.** Los da `GET /agenda` del
+  checkout. El servidor la lee para el HTML (`lib/agendaServidor.ts`, con `revalidate = 60`) y el
+  navegador la vuelve a pedir al abrir la página (`lib/agendaTienda.ts`), con una sola consulta a la vez.
+  Con la agenda al día no se sondea. De ahí sale también el precio del índice, del JSON-LD y de
+  `llms.txt`.
+- **La agenda es el interruptor.** Si no trae el servicio, o el servidor no la pudo leer, la página se
+  ve completa y ofrece WhatsApp, y el JSON-LD pasa de `Product` con oferta a `Service`. Cuando un
+  servicio se marca «A la venta» en el panel, el selector aparece sin deploy al abrir o recargar la
+  página. Un servicio sin ningún día elegible en su rango también queda en WhatsApp.
+- **Una página que quedó abierta no se refresca sola**, a propósito: si cambiaron las horas, el día, las
+  personas o el servicio, lo dicen la consulta de horas o `/iniciar`, y entonces se recarga la agenda. Si
+  la nueva le cambia a la persona el día, cuántas van o el total, se le avisa junto al total
+  (`cambiaLoElegido`). Mientras se envía, la hoja sigue con la agenda con que se envió.
+- **Un alza de precio no se detecta así**: `/iniciar` no recibe el total. Con una página abierta desde
+  antes del alza, la persona ve el total nuevo recién en el checkout, antes de pagar.
+- **Una falla del navegador no le quita el formulario a nadie.** Con un `429`, un `503`, sin señal o
+  pasado el plazo, sigue lo que trajo el servidor y se vuelve a pedir tres veces más (`REINTENTOS_MS`).
+  Solo una respuesta buena sin el servicio lo apaga. Si falla `/iniciar`, quedan «Volver a intentar» y
+  WhatsApp: reintentar no toma la hora dos veces, porque `/iniciar` no la aparta.
+- **Una respuesta tardía nunca pinta otro día.** Mientras se envía, la hoja queda inerte, y cada lista de
+  horas lleva su fecha (`horasDelDia`): si no es la del día elegido, no se ofrece.
+- **La hora de término no mira la fecha** (`horaTermino`): vale mientras el tour termine antes de la
+  medianoche, que es cuando cambia la hora en Chile.
+- **Los servicios en Afeleia se llaman `ombu`, `bera` y `carmenere`**, igual que los slugs de
+  `data/activities.ts`. Con otro nombre, el tour queda en WhatsApp.
+- **`lib/agenda.ts` copia las reglas de `apps/checkout/src/lib/agenda-input.ts`** de Afeleia: si
+  cambian allá, cambian acá. Varios rechazos del checkout salen sin CORS y la web no los puede leer.
+- **Origen registrado:** el checkout solo contesta a los orígenes de la viña. En un deploy preview y en
+  `localhost` el navegador no puede leer la agenda, así que se ve la versión de WhatsApp.
+- **Datos de quien reserva:** viven en el estado del formulario y en el cuerpo del `POST`. No van a
+  ninguna dirección, al almacenamiento del navegador ni al mensaje de WhatsApp.
+- **Fotos y dibujos:** `npm run fotos:tours`, desde `_fuentes-fotos/tours/`. Las botellas son las fotos
+  de estudio originales de la viña, recortadas sin retocar. **La galería tiene lugar para más:** una
+  foto nueva en `photos.gallery.more` (`data/activities.ts`), con su `alt` en los tres idiomas, aparece sola.
+- **La portada de los tours va a todo el ancho y sin puntas redondeadas** (Juan Francisco, 2026-12-29),
+  como las otras del sitio. Los bloques de más abajo sí siguen redondeados.
+- **`public/images/correos-tours/` no se toca:** son los dibujos de los correos de la reserva, que los
+  piden por su enlace directo. Ni renombrar, ni mover, ni optimizar.
+- **Trampa pagada:** la letra cobre de la entrada va en SVG. Con `background-clip: text`, Chrome la
+  borra cuando la entrada gira.
+- **Los tres botones de los correos** entraron al `Button`: variantes `tour` y `claro`, tamaño `pildora`.
+
+**Pendiente:** validar con la viña los textos nuevos, y el inglés y el portugués con una persona. El
+bloque «Planifica tu visita» del índice todavía dice horarios y un mínimo escritos a mano, que no son
+los de la agenda.
+
 ### Reservas con anticipación y hora de Chile (PR #6, 2026-09-23)
 
 - `minAdvanceDays` en `data/activities.ts`: el calendario del formulario no deja elegir
@@ -313,8 +365,25 @@ misma búsqueda es peor que una.
 
 **Adultos y menores (2026-11-26).** Pedido de la viña: no se puede reservar sin un adulto, y cada adulto trae hasta `MENORES_POR_ADULTO` (2) menores de cualquier edad, también los de 0 a 5 (decidido con la viña). La regla vive en `revisarAcompanantes` (`lib/vendimiaReserva.ts`): deja sumar menores en cualquier orden, pero frena Continuar diciendo cuántos adultos faltan, y vuelve a revisarse antes del `POST`. Bajo Continuar va «¿Necesitas ayuda? Contáctanos», un WhatsApp con un texto fijo sin datos de la reserva. **Afeleia no la revisa**: quien arme la llamada a mano se la salta. Los nombres de las entradas («Adultos», «Niños») los pone el panel; la web agrega la edad debajo a partir de `edad_min` y `edad_max`.
 
-**Reservas pagadas desde la Vendimia 2027 (2026-11-22).** Dv7 lee `catalogo.eventos` en el
-navegador, pide los datos y hace `POST /iniciar` con `{ reserva }`; el checkout de Afeleia
+**La portada trae las fechas desde el servidor (2026-12-29).** Antes la página salía con «Avísame de la
+próxima fecha» y las fechas aparecían recién cuando el navegador leía el catálogo: parecía que no
+quedaban cupos. Ahora el servidor entrega el evento (`getEventoVendimia`, `EventoVendimiaInicial`) y el
+navegador solo lo actualiza. Con la venta abierta, «Avísame…» aparece únicamente si el catálogo trae su
+lista de eventos y no hay ninguna vendimia: una falla, o la clave `eventos` escondida por un corte, dejan
+lo del servidor o un «Reservar» a secas (`eventoVisible`).
+
+Las respuestas del navegador se ordenan en `crearTiendaEvento` (`lib/eventoVendimia.ts`): una pedida antes
+no reemplaza a una pedida después; si la primera contradice al servidor se pregunta otra vez sin caché
+antes de decir «Avísame…»; y el refresco tras un rechazo del checkout también se entera de que la vendimia
+se despublicó. A quien la estaba reservando no se le quita el formulario: queda con las fechas cerradas.
+
+⚠️ **Pendiente antes de fines de abril de 2027.** Afeleia nunca manda `eventos: []`: cuando no hay eventos
+omite la clave, y para la web eso es «no se sabe». Pasada la última fecha, con
+`NEXT_PUBLIC_VENDIMIA_RESERVAS=abierta`, el botón dirá «Reservar» y no «Avísame de la próxima fecha». Por
+lo mismo, **para cerrar la venta de urgencia se cierran las fechas en el panel; no se despublica el
+evento**: despublicarlo no la apaga en la web.
+
+**Reservas pagadas desde la Vendimia 2027 (2026-11-22).** Dv7 lee `catalogo.eventos`, pide los datos y hace `POST /iniciar` con `{ reserva }`; el checkout de Afeleia
 revisa y cobra. Fechas, rangos, precios y cupos **no se escriben en este repo**. Sin la clave
 `eventos` (o sin `NEXT_PUBLIC_AFELEIA_CHECKOUT_URL`) la página sigue con la consulta de
 temporada. Las reglas de `lib/vendimiaReserva.ts` son copia de
@@ -781,8 +850,8 @@ del Cachapoal"**, y la descripción nombra San Vicente de Tagua Tagua.
 - **Se lee también en la página**, no sólo en Google: el dato de temporada de Dv2 dice
   "Abril · Mayo 2027". El título de un resultado que la página no respalda es justo lo que
   Google reescribe.
-- **La página pasó a regenerarse una vez al día** (`revalidate = 86400`). Es estática, y sin
-  eso seguiría diciendo el año viejo hasta el siguiente deploy.
+- **La página se regenera sola** (cada 60 segundos desde el 2026-12-29, como las que leen el
+  catálogo). Sin eso seguiría diciendo el año viejo hasta el siguiente deploy.
 - **Sigue sin publicar una fecha exacta**: el año de la temporada no es un día. Los tests
   del hub exigen que el bloque de mensajes no traiga ningún año escrito.
 - Con la marca, el título mide 66 caracteres en español: Google corta cerca de los 60 y lo
@@ -960,8 +1029,9 @@ repo pueda decidir solo.
   - Las **coordenadas** salen del propio listado de Google del negocio (el link del
     footer resuelve a `@-34.465133,-71.009675`), no de un geocode adivinado.
   - **Sin `aggregateRating`**: no hay reseñas propias publicadas y copiar las de Google
-    sería marcado falso. **Sin `availability`** en las ofertas de tours: se reservan y
-    tienen mínimo de personas, así que afirmar "InStock" diría algo que el sitio no dice.
+    sería marcado falso. **Con `availability: InStock`** en las ofertas de tours: el campo
+    describe la oferta —el tour se vende hoy, con su precio a la vista—, no el cupo de una
+    fecha ni el mínimo de personas. Sin precio no hay oferta, y tampoco `availability`.
   - **Sin `BreadcrumbList`**, y es a propósito: no existe un breadcrumb visible en
     ninguna página. Google pide que el schema refleje un rastro que el usuario ve. Si se
     agrega esa UI, el schema se suma en una línea.

@@ -103,8 +103,9 @@ export type Activity = {
   /**
    * CLP por persona. Ausente = la ficha muestra "precio a consultar" y el
    * formulario pasa a modo cotización. No se inventan cifras: hoy tienen
-   * precio confirmado por el cliente los tours, los talleres y el yoga; el
-   * resto de las experiencias sigue a pedido.
+   * precio confirmado por el cliente los talleres y el yoga; el resto de las
+   * experiencias sigue a pedido. **Los tours no lo declaran acá:** su precio lo
+   * publica la agenda de Afeleia (`conPrecioDeAgenda`, `lib/agendaServidor.ts`).
    */
   priceCLP?: number;
   /**
@@ -114,8 +115,8 @@ export type Activity = {
    * chico para empresas y agencias; la viña pidió un solo precio, el neto.
    */
   priceExcludesVAT?: boolean;
-  /** Piso de personas por reserva. */
-  minPeople: number;
+  /** Piso de personas por reserva. Ausente en los tours: lo publica Afeleia. */
+  minPeople?: number;
   /**
    * Días de anticipación con que se reserva. El calendario del formulario no
    * deja elegir antes de hoy + N (en hora de Chile). Ausente = desde hoy.
@@ -184,8 +185,9 @@ export const RESERVED_ACTIVITY_SEGMENTS: readonly string[] = [
  * tarjetas-puerta —Vendimia, Talleres, Tren EFE— donde no está ninguna de las
  * ocho experiencias del catálogo.
  *
- * La miga de una ficha y el redirect de la URL padre enlazan al ancla solo si
- * la categoría figura acá; el resto va al índice sin fragmento. Un ancla que no
+ * Mientras una categoría no tenga portada propia (`CATEGORIES_WITH_LANDING`), la
+ * miga de una ficha y el redirect de la URL padre enlazan al ancla solo si la
+ * categoría figura acá; el resto va al índice sin fragmento. Un ancla que no
  * existe no falla —el navegador deja al visitante arriba de la página— y una
  * que existe pero muestra otra cosa es peor: el `BreadcrumbList` declara una
  * jerarquía que la página no sostiene.
@@ -198,11 +200,15 @@ export const CATEGORIES_WITH_INDEX_ANCHOR: readonly ActivityCategory[] = [
   "tours",
 ];
 
-/** Destino de la miga de categoría, con prefijo de idioma. */
+/** Categorías con portada propia (`Dc` en docs/NOMENCLATURA.md): `/actividades/{categoría}`. */
+export const CATEGORIES_WITH_LANDING: readonly ActivityCategory[] = ["tours"];
+
+/** Destino de la miga de categoría, con prefijo de idioma: su portada, su sección o el índice. */
 export function categoryIndexHref(
   locale: string,
   category: ActivityCategory,
 ): string {
+  if (CATEGORIES_WITH_LANDING.includes(category)) return `/${locale}/actividades/${category}`;
   return CATEGORIES_WITH_INDEX_ANCHOR.includes(category)
     ? `/${locale}/actividades#${category}`
     : `/${locale}/actividades`;
@@ -313,8 +319,6 @@ export const activities: Activity[] = [
   {
     slug: "ombu",
     category: "tours",
-    priceCLP: 30000,
-    minPeople: 2,
     months: TODO_EL_ANO,
     durationISO: "PT2H",
     // Fotos de la tanda "Fotos Taller Web" (2026-09-29). Salen de
@@ -339,8 +343,6 @@ export const activities: Activity[] = [
   {
     slug: "bera",
     category: "tours",
-    priceCLP: 35000,
-    minPeople: 2,
     months: TODO_EL_ANO,
     durationISO: "PT2H30M",
     // Fotos de la tanda "Fotos Taller Web" (2026-09-29). Salen de
@@ -364,8 +366,6 @@ export const activities: Activity[] = [
   {
     slug: "carmenere",
     category: "tours",
-    priceCLP: 45000,
-    minPeople: 4,
     months: TODO_EL_ANO,
     durationISO: "PT3H",
     // Fotos de la tanda "Fotos Taller Web" (2026-09-29). Salen de

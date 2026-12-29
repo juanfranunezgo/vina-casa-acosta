@@ -469,9 +469,10 @@ html[data-age-gate="pendiente"] body {
     translate: 0 -4.25rem;
   }
 
-  /* En la vendimia el carrito flotante tapaba el botón de la entrada y los campos
+  /* En la vendimia y en los tours el carrito flotante tapaba el botón de la entrada y los campos
      del formulario: aparece solo mientras está la barra de reserva, encima de ella. */
-  body:has([data-vendimia-barra="oculta"]) [data-cart-fab] {
+  body:has([data-vendimia-barra="oculta"]) [data-cart-fab],
+  body:has([data-tour-barra="oculta"]) [data-cart-fab] {
     display: none;
   }
 }

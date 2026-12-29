@@ -57,7 +57,12 @@ test("cada actividad del catalogo tiene su bloque de copy en los tres idiomas", 
     for (const activity of activities) {
       const item = bundles[locale].activities.items[activity.slug];
       assert.ok(item, `${locale}: falta activities.items.${activity.slug}`);
-      for (const field of ["name", "tagline", "intro", "duration", "groupFrom"]) {
+      // Los tours tienen pagina propia: ni la bajada larga ni el minimo de personas (`tours-pagina`).
+      const campos =
+        activity.category === "tours"
+          ? ["name", "tagline", "duration"]
+          : ["name", "tagline", "intro", "duration", "groupFrom"];
+      for (const field of campos) {
         assert.equal(
           typeof item[field],
           "string",
@@ -114,8 +119,8 @@ test("correcciones de Damián del 2026-10-12: el rosé es Rosé y la bajada del 
     const bundle = await leerBundle(locale);
     assert.doesNotMatch(JSON.stringify(bundle), /Ber[áa] Rosa\b/, `${locale}: queda un "Berá Rosa"`);
     assert.match(
-      bundle.activities.items.carmenere.includes[0],
-      /Berá Rosé Carménère/,
+      bundle.activities.items.carmenere.tour.pasos[0].texto,
+      /Berá Rosé/,
       `${locale}: la copa de bienvenida del Tour Carmenere`,
     );
   }
