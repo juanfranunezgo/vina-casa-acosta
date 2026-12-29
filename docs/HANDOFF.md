@@ -185,11 +185,18 @@ Afeleia**. El contrato es «Reservas por hora» del manual de conexión, en el r
 
 - **Ningún precio, hora, mínimo, máximo ni fecha está en este repo.** Los da `GET /agenda` del
   checkout. El servidor la lee para el HTML (`lib/agendaServidor.ts`, con `revalidate = 60`) y el
-  navegador la vuelve a pedir (`lib/agendaTienda.ts`). De ahí sale también el precio del índice, del
+  navegador la vuelve a pedir al abrir la página y al volver a la pestaña, si la que tiene ya cumplió
+  un minuto (`lib/agendaTienda.ts`). No se sondea. De ahí sale también el precio del índice, del
   JSON-LD y de `llms.txt`.
 - **La agenda es el interruptor.** Si no contesta, responde `404` o no trae el servicio, la página se
   ve completa y ofrece WhatsApp, y el JSON-LD pasa de `Product` con oferta a `Service`. Cuando un
-  servicio se marca «A la venta» en el panel, el selector aparece solo, sin deploy.
+  servicio se marca «A la venta» en el panel, el selector aparece sin deploy al abrir o recargar la
+  página, o al volver a una que quedó abierta. Una falla al volver no le quita el formulario a quien lo
+  está llenando. Un servicio sin ningún día elegible en su rango también queda en WhatsApp.
+- **Una respuesta tardía nunca pinta otro día.** Mientras se envía, la hoja queda inerte, y cada lista de
+  horas lleva su fecha (`horasDelDia`): si no es la del día elegido, no se ofrece.
+- **La hora de término no mira la fecha** (`horaTermino`): vale mientras el tour termine antes de la
+  medianoche, que es cuando cambia la hora en Chile.
 - **Los servicios en Afeleia se llaman `ombu`, `bera` y `carmenere`**, igual que los slugs de
   `data/activities.ts`. Con otro nombre, el tour queda en WhatsApp.
 - **`lib/agenda.ts` copia las reglas de `apps/checkout/src/lib/agenda-input.ts`** de Afeleia: si

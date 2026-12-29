@@ -156,10 +156,10 @@ test("las fechas se leen igual en cualquier zona horaria", () => {
   assert.match(A.formatoDia("2027-01-09", "pt"), /sábado, 9 de janeiro/);
 });
 
-test("la hora de término sale de la duración, y una hora rara igual se ofrece", () => {
+test("la hora de término sale de la duración", () => {
   assert.equal(A.horaTermino("14:00", 150), "16:30");
   assert.equal(A.horaTermino("23:30", 60), "00:30");
-  assert.equal(A.horaTermino("a las 2", 60), null);
+  assert.equal(A.horaTermino("17:00", 180), "20:00");
   assert.deepEqual(A.partesDuracion(210), { horas: 3, minutos: 30 });
 });
 
@@ -284,4 +284,29 @@ test("los datos de quien reserva viajan en el cuerpo y nunca en la dirección", 
 test("lib/agenda.ts no guarda ni registra nada", async () => {
   const texto = await readFile(new URL("../lib/agenda.ts", import.meta.url), "utf8");
   assert.doesNotMatch(texto, /localStorage|sessionStorage|console\.|document\.cookie/);
+});
+
+test("una hora que no existe hace fallar la respuesta entera", async () => {
+  const horas = (lista) =>
+    A.pedirHoras(AGENDA, "ombu", "2027-01-14", { fetch: async () => respuesta(200, { horas: lista }) });
+  for (const mala of ["25:99", "24:00", "10:60", "9:00", "10:00:00", " 10:00", "10", "a las 2"]) {
+    assert.deepEqual(await horas(["10:00", mala]), { tipo: "falla" }, mala);
+  }
+  assert.equal((await horas(["00:00", "10:30", "23:59"])).tipo, "horas");
+});
+
+test("un servicio sin ningún día elegible no se ofrece", () => {
+  // Del martes 5 al jueves 7 de enero, y solo atiende los sábados: un calendario entero apagado.
+  const sinDias = crudo({ primera_fecha: "2027-01-05", ultima_fecha: "2027-01-07", dias: [6] });
+  assert.deepEqual(A.leerAgenda(agenda(sinDias, crudo({ slug: "bera" }))).servicios.map((s) => s.slug), ["bera"]);
+  const conUno = crudo({ primera_fecha: "2027-01-05", ultima_fecha: "2027-01-09", dias: [6] });
+  assert.equal(A.leerAgenda(agenda(conUno)).servicios.length, 1);
+});
+
+test("las horas de un día no se ofrecen en otro", () => {
+  const delCuatro = { tipo: "horas", fecha: "2027-01-04", horas: ["10:00", "11:00"] };
+  assert.deepEqual(A.horasDelDia(delCuatro, "2027-01-04"), ["10:00", "11:00"]);
+  assert.deepEqual(A.horasDelDia(delCuatro, "2027-01-05"), []);
+  assert.deepEqual(A.horasDelDia(delCuatro, ""), []);
+  assert.deepEqual(A.horasDelDia({ tipo: "buscando", fecha: "2027-01-04" }, "2027-01-04"), []);
 });

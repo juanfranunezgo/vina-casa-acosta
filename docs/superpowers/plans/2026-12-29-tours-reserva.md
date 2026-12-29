@@ -24,7 +24,7 @@ puede compartir cuando alguien todavía no elige.
    el HTML, en los datos para Google, en el índice de Actividades y en `llms.txt`. Sin agenda no se muestra
    precio, y Google recibe un servicio sin oferta, como ya pasa con las experiencias.
 2. **La agenda es el interruptor.** Sin servicios activos en Afeleia, WhatsApp. Cuando en el panel se marca «A
-   la venta», el selector aparece solo, sin otro deploy.
+   la venta», el selector aparece al abrir o recargar la página, sin otro deploy.
 3. **Los servicios se cargan en Afeleia como `ombu`, `bera` y `carmenere`,** las mismas palabras de la
    dirección. No se pueden cambiar después.
 4. **Las reglas de los campos son copia de `apps/checkout/src/lib/agenda-input.ts`** de Afeleia, porque varios

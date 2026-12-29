@@ -28,6 +28,7 @@ const LOCALE_INTL: Record<string, string> = { es: "es-CL", en: "en-US", pt: "pt-
 
 const SLUG_RE = /^[a-z0-9-]{1,120}$/;
 const FECHA_RE = /^20\d{2}-\d{2}-\d{2}$/;
+/** Una hora del reloj, no necesariamente en punto: mañana puede venir `10:30`. */
 const HORA_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 // Copias exactas del checkout. «Invisibles» son los controles y las marcas que entran al pegar desde
@@ -79,12 +80,17 @@ export function esFecha(valor: unknown): valor is string {
   return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(valor);
 }
 
+const esHora = (valor: unknown): valor is string => typeof valor === "string" && HORA_RE.test(valor);
+
 function leerDocumento(valor: unknown): Documento | null {
   if (!esObjeto(valor) || !esTexto(valor.url) || !esTexto(valor.version)) return null;
   return { url: valor.url, version: valor.version };
 }
 
-/** Todo o nada: un servicio con una pieza rota no se puede vender a medias. */
+/**
+ * Todo o nada: un servicio con una pieza rota no se puede vender a medias. Tampoco uno sin ningún día
+ * elegible en su rango: sería un calendario entero apagado, y WhatsApp sirve más.
+ */
 function leerServicio(valor: unknown): Servicio | null {
   if (!esObjeto(valor)) return null;
   const v = valor;
@@ -98,7 +104,7 @@ function leerServicio(valor: unknown): Servicio | null {
   if (v.primera_fecha > v.ultima_fecha) return null;
   if (!Array.isArray(v.dias) || v.dias.length === 0) return null;
   if (!v.dias.every((dia) => esEntero(dia, 1, 7))) return null;
-  return {
+  const servicio: Servicio = {
     slug: v.slug,
     nombre: v.nombre,
     lugar: v.lugar,
@@ -113,6 +119,7 @@ function leerServicio(valor: unknown): Servicio | null {
     condiciones: leerDocumento(v.condiciones),
     terminos: leerDocumento(v.terminos),
   };
+  return tieneDias(servicio) ? servicio : null;
 }
 
 /** La agenda, o `null` si la respuesta no tiene su forma. Un servicio roto se salta; los demás quedan. */
@@ -162,7 +169,10 @@ export type ResultadoHoras =
   /** Un error no es «no quedan horas». */
   | { tipo: "falla" };
 
-/** Las horas libres de un día. Una lista vacía es una respuesta: ese día no queda ninguna. */
+/**
+ * Las horas libres de un día. Una lista vacía es una respuesta: ese día no queda ninguna. Con una sola
+ * hora imposible (`25:99`) la respuesta entera es una falla: no se sabe qué más viene mal.
+ */
 export async function pedirHoras(
   url: string,
   servicio: string,
@@ -176,7 +186,7 @@ export async function pedirHoras(
     if (res.status === 404) return { tipo: "no_disponible" };
     if (!res.ok) return { tipo: "falla" };
     const cuerpo: unknown = await res.json();
-    if (!esObjeto(cuerpo) || !Array.isArray(cuerpo.horas) || !cuerpo.horas.every(esTexto)) {
+    if (!esObjeto(cuerpo) || !Array.isArray(cuerpo.horas) || !cuerpo.horas.every(esHora)) {
       return { tipo: "falla" };
     }
     return { tipo: "horas", horas: cuerpo.horas };
@@ -185,11 +195,25 @@ export async function pedirHoras(
   }
 }
 
+/** Lo último que se supo de las horas, siempre con el día al que pertenece. */
+export type HorasPedidas = { tipo: "buscando"; fecha: string } | (ResultadoHoras & { fecha: string });
+
+/** Las horas que se ofrecen en un día: solo las que se pidieron para ese día. */
+export function horasDelDia(pedidas: HorasPedidas | null, fecha: string): string[] {
+  return pedidas?.tipo === "horas" && pedidas.fecha === fecha ? pedidas.horas : [];
+}
+
 // --- Calendario -------------------------------------------------------------------
 
 // Una fecha es un día del calendario, sin hora ni zona: se calcula en UTC de punta a punta para que
 // el navegador de quien mira no la corra.
 const utc = (fecha: string) => new Date(`${fecha}T00:00:00Z`);
+
+const correrDias = (fecha: string, dias: number): string => {
+  const dia = utc(fecha);
+  dia.setUTCDate(dia.getUTCDate() + dias);
+  return dia.toISOString().slice(0, 10);
+};
 
 /** De 1 (lunes) a 7 (domingo), como `dias`. */
 export const diaSemana = (fecha: string): number => utc(fecha).getUTCDay() || 7;
@@ -199,6 +223,13 @@ export function fechaReservable(servicio: Servicio, fecha: string): boolean {
     fecha >= servicio.primeraFecha &&
     fecha <= servicio.ultimaFecha &&
     servicio.dias.includes(diaSemana(fecha))
+  );
+}
+
+/** Si queda algún día que elegir. Basta mirar una semana: `dias` se repite. */
+function tieneDias(servicio: Servicio): boolean {
+  return Array.from({ length: 7 }, (_, i) => correrDias(servicio.primeraFecha, i)).some((fecha) =>
+    fechaReservable(servicio, fecha),
   );
 }
 
@@ -242,16 +273,11 @@ export function moverDia(servicio: Servicio, desde: string, tecla: string): stri
   };
   const salto = saltos[tecla];
   if (!salto) return null;
-  const correr = (fecha: string, dias: number) => {
-    const dia = utc(fecha);
-    dia.setUTCDate(dia.getUTCDate() + dias);
-    return dia.toISOString().slice(0, 10);
-  };
   const [primero, paso] = salto;
-  let fecha = correr(desde, primero);
+  let fecha = correrDias(desde, primero);
   while (fecha >= servicio.primeraFecha && fecha <= servicio.ultimaFecha) {
     if (fechaReservable(servicio, fecha)) return fecha;
-    fecha = correr(fecha, paso);
+    fecha = correrDias(fecha, paso);
   }
   return desde;
 }
@@ -299,11 +325,17 @@ export function nombresSemana(locale: string): { corto: string; largo: string }[
   });
 }
 
-/** Cuándo termina, o `null` si la hora viene en una forma que no se conoce: igual se ofrece. */
-export function horaTermino(hora: string, duracionMin: number): string | null {
-  const partes = HORA_RE.exec(hora);
-  if (!partes) return null;
-  const minutos = (Number(partes[1]) * 60 + Number(partes[2]) + duracionMin) % (24 * 60);
+/**
+ * Cuándo termina una reserva que parte a `hora`.
+ *
+ * Suma minutos de reloj, sin mirar la fecha, así que **vale mientras termine antes de la medianoche**: en
+ * Chile el cambio de hora ocurre a las 24:00 de un sábado, y una reserva que la cruce ese día terminaría
+ * una hora antes o después de lo que dice. Con partidas de 10:00 a 17:00 y tours de hasta 3 horas no se
+ * alcanza. Es un texto de ayuda: el horario que vale es el del checkout.
+ */
+export function horaTermino(hora: string, duracionMin: number): string {
+  const [horas, sueltos] = hora.split(":").map(Number);
+  const minutos = (horas * 60 + sueltos + duracionMin) % (24 * 60);
   const dos = (n: number) => String(n).padStart(2, "0");
   return `${dos(Math.floor(minutos / 60))}:${dos(minutos % 60)}`;
 }

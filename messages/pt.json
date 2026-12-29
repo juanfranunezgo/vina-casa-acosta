@@ -1033,7 +1033,6 @@
         "faltaDia": "Falta escolher o dia e o horário.",
         "faltaHora": "{dia}. Falta escolher o horário.",
         "cuando": "{dia}, das {hora} às {termino}.",
-        "cuandoParte": "{dia}, às {hora}.",
         "continuar": "Continuar para o pagamento",
         "abriendo": "Abrindo o pagamento…",
         "nota": "Na próxima etapa você confere o total e paga. Seu horário fica guardado quando você aperta Pagar. A página de pagamento está em espanhol.",

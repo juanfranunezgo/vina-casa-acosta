@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { MessageCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 import {
@@ -10,6 +11,7 @@ import {
   fechaReservable,
   formatoDia,
   horaTermino,
+  horasDelDia,
   iniciarReservaHora,
   limitesDe,
   pedirHoras,
@@ -19,8 +21,8 @@ import {
   validarReservaHora,
   type CampoReserva,
   type ErroresReserva,
+  type HorasPedidas,
   type Personas,
-  type ResultadoHoras,
   type Servicio,
 } from "@/lib/agenda";
 import { pedirPorRed, recargarAgenda, urlAgenda, urlIniciar, useServicio } from "@/lib/agendaTienda";
@@ -34,7 +36,6 @@ import TourEntrada from "./TourEntrada";
 import { useTextosServicio } from "./useTextosServicio";
 import s from "./tours.module.css";
 
-type Horas = ResultadoHoras | { tipo: "ninguna" } | { tipo: "buscando" };
 type Contacto = { nombre: string; email: string; telefono: string; mensaje: string };
 /** Lo que el checkout contestó y la persona puede arreglar. */
 type Aviso = { tipo: "hora"; hora: string } | { tipo: "cambio" } | null;
@@ -105,14 +106,22 @@ export default function TourReserva({
 
   const [pedidas, setPedidas] = useState<Personas>({ adultos: 0, menores: 0 });
   const [fechaElegida, setFechaElegida] = useState("");
-  const [hora, setHora] = useState("");
-  const [horas, setHoras] = useState<Horas>({ tipo: "ninguna" });
+  const [horaElegida, setHora] = useState("");
+  const [pedidasHoras, setPedidasHoras] = useState<HorasPedidas | null>(null);
   const [contacto, setContacto] = useState<Contacto>(SIN_CONTACTO);
   const [errores, setErrores] = useState<ErroresReserva>({});
   const [aviso, setAviso] = useState<Aviso>(null);
   const [envio, setEnvio] = useState<"quieto" | "enviando" | "respaldo">("quieto");
   const enviando = useRef(false);
   const turno = useRef(0);
+  const enPagina = useRef(true);
+
+  useEffect(() => {
+    enPagina.current = true;
+    return () => {
+      enPagina.current = false;
+    };
+  }, []);
 
   // Al volver con Atrás desde el checkout, el navegador puede restaurar la página tal cual.
   useEffect(() => {
@@ -159,9 +168,11 @@ export default function TourReserva({
   const personas = ajustarPersonas(servicio, pedidas);
   // Si la agenda cambia con la página abierta, un día que ya no se atiende deja de estar elegido.
   const fecha = fechaElegida && fechaReservable(servicio, fechaElegida) ? fechaElegida : "";
-  const libres = fecha && horas.tipo === "horas" ? horas.horas : [];
+  const libres = horasDelDia(pedidasHoras, fecha);
+  // Una hora está elegida solo mientras se está ofreciendo para ese día.
+  const hora = libres.includes(horaElegida) ? horaElegida : "";
+  const estadoHoras = pedidasHoras?.fecha === fecha ? pedidasHoras.tipo : null;
   const dia = fecha ? formatoDia(fecha, locale) : "";
-  const termino = hora ? horaTermino(hora, servicio.duracionMin) : null;
   const cuantos = totalPersonas(personas);
   const textoPersonas = t("cuantos", { cuantos });
 
@@ -176,14 +187,14 @@ export default function TourReserva({
       return quedan;
     });
 
-  const buscarHoras = async (dia: string) => {
+  const buscarHoras = async (deFecha: string) => {
     if (!urlAgenda) return;
     const mio = ++turno.current;
-    setHoras({ tipo: "buscando" });
-    const resultado = await pedirHoras(urlAgenda, slug, dia, pedirPorRed);
-    // Si eligió otro día mientras tanto, esta respuesta ya no es la que mira.
+    setPedidasHoras({ tipo: "buscando", fecha: deFecha });
+    const resultado = await pedirHoras(urlAgenda, slug, deFecha, pedirPorRed);
+    // Si se pidió otra cosa mientras tanto, esta respuesta ya no es la que mira.
     if (mio !== turno.current) return;
-    setHoras(resultado);
+    setPedidasHoras({ ...resultado, fecha: deFecha });
     if (resultado.tipo === "no_disponible") void recargarAgenda();
   };
 
@@ -218,29 +229,39 @@ export default function TourReserva({
     setAviso(null);
     setEnvio("enviando");
     const resultado = await iniciarReservaHora(urlIniciar, revision.cuerpo, pedirPorRed);
+    // Se fue a otra página del sitio mientras esperaba: no se la lleva al pago.
+    if (!enPagina.current) return;
     if (resultado.ok) {
       // Sigue en «enviando» hasta que el navegador cambie de página.
       window.location.assign(resultado.url);
       return;
     }
     enviando.current = false;
+    // `flushSync`: mientras envía, la hoja está inerte y no puede recibir el foco.
     if (resultado.tipo === "respaldo") {
-      setEnvio("respaldo");
-      return;
-    }
-    setEnvio("quieto");
-    if (resultado.tipo === "hora") {
-      setAviso({ tipo: "hora", hora });
-      setHora("");
+      flushSync(() => setEnvio("respaldo"));
+      enfocar("reserva-respaldo");
+    } else if (resultado.tipo === "hora") {
+      flushSync(() => {
+        setEnvio("quieto");
+        setAviso({ tipo: "hora", hora });
+        setHora("");
+      });
       void buscarHoras(fecha);
       enfocar("reserva-hora-titulo");
     } else if (resultado.tipo === "campo") {
-      setErrores({ [resultado.campo]: "formato" });
+      flushSync(() => {
+        setEnvio("quieto");
+        setErrores({ [resultado.campo]: "formato" });
+      });
       enfocar(idCampo(resultado.campo));
     } else {
       // Cambió el servicio o cuántas personas admite: se vuelve a leer y se revisa.
-      setAviso({ tipo: "cambio" });
       await recargarAgenda();
+      flushSync(() => {
+        setEnvio("quieto");
+        setAviso({ tipo: "cambio" });
+      });
       enfocar("reserva-personas-titulo");
     }
   };
@@ -321,7 +342,8 @@ export default function TourReserva({
             {t("cambio")}
           </p>
         )}
-        <ol>
+        {/* Mientras se envía no se cambia nada: la respuesta tiene que ser la de lo que se está viendo. */}
+        <ol inert={envio === "enviando"} className={s.etapas}>
           <Etapa numero={1} avance={avance} titulo={t("personasTitulo")} idTitulo="reserva-personas-titulo">
             {servicio.precioMenor === null ? (
               contador("adultos", t("personas"), t("cadaUna", { precio: precioAdulto }))
@@ -372,7 +394,7 @@ export default function TourReserva({
             <p role="status" className="sr-only">
               {!fecha
                 ? ""
-                : horas.tipo === "buscando"
+                : estadoHoras === "buscando"
                   ? t("buscandoHoras")
                   : libres.length > 0
                     ? t("horasListas", { cuantas: libres.length, dia })
@@ -388,10 +410,9 @@ export default function TourReserva({
             >
               {!fecha && <p className={`${s.nota} ${s.ancho}`}>{t("eligeDia")}</p>}
               {fecha &&
-                horas.tipo === "buscando" &&
+                estadoHoras === "buscando" &&
                 [0, 1, 2].map((i) => <span key={i} className={s.hueso} aria-hidden="true" />)}
               {libres.map((opcion) => {
-                const hasta = horaTermino(opcion, servicio.duracionMin);
                 return (
                   <label key={opcion} className={s.hora}>
                     <input
@@ -408,17 +429,17 @@ export default function TourReserva({
                     />
                     <span>
                       {opcion}
-                      {hasta && <small>{t("hasta", { hora: hasta })}</small>}
+                      <small>{t("hasta", { hora: horaTermino(opcion, servicio.duracionMin) })}</small>
                     </span>
                   </label>
                 );
               })}
-              {fecha && horas.tipo === "horas" && libres.length === 0 && (
+              {fecha && estadoHoras === "horas" && libres.length === 0 && (
                 <p role="status" className={`${s.avisoCaja} ${s.ancho}`}>
                   {t("sinHoras", { dia })}
                 </p>
               )}
-              {fecha && (horas.tipo === "falla" || horas.tipo === "no_disponible") && (
+              {fecha && (estadoHoras === "falla" || estadoHoras === "no_disponible") && (
                 <div role="alert" className={`${s.avisoCaja} ${s.ancho} flex flex-wrap items-center gap-x-5 gap-y-1`}>
                   <span>{t("horasFalla")}</span>
                   <button type="button" className={`${s.enlace} min-h-11 cursor-pointer`} onClick={() => void buscarHoras(fecha)}>
@@ -510,9 +531,11 @@ export default function TourReserva({
                 ? t("faltaDia")
                 : !hora
                   ? t("faltaHora", { dia: conMayuscula(dia) })
-                  : termino
-                    ? t("cuando", { dia: conMayuscula(dia), hora, termino })
-                    : t("cuandoParte", { dia: conMayuscula(dia), hora })}
+                  : t("cuando", {
+                      dia: conMayuscula(dia),
+                      hora,
+                      termino: horaTermino(hora, servicio.duracionMin),
+                    })}
             </span>
             <span className={`${s.nota} block`}>{servicio.lugar}</span>
           </div>
@@ -522,7 +545,7 @@ export default function TourReserva({
             </Button>
           )}
           {envio === "respaldo" && (
-            <div role="alert" className={`${s.avisoCaja} ${s.respaldo}`}>
+            <div id="reserva-respaldo" tabIndex={-1} role="alert" className={`${s.avisoCaja} ${s.respaldo}`}>
               <p>
                 <strong>{t("respaldo.titulo")}</strong>
                 {t("respaldo.texto")}

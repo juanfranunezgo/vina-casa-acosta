@@ -222,6 +222,7 @@ export default async function TourPage({ params }: PageProps<"/[locale]/activida
 
       {/* Dt4 — La reserva (#reserva) */}
       <TourReserva
+        key={slug}
         slug={slug}
         nombre={nombre}
         inicial={servicio}

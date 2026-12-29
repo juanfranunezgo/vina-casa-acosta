@@ -664,6 +664,12 @@
   font-size: 1.1875rem;
   line-height: 1.4;
 }
+.etapas {
+  transition: opacity 0.2s;
+}
+.etapas[inert] {
+  opacity: 0.55;
+}
 .etapa {
   position: relative;
   display: grid;

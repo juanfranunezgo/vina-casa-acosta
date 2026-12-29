@@ -1033,7 +1033,6 @@
         "faltaDia": "You still need to choose the day and time.",
         "faltaHora": "{dia}. You still need to choose the time.",
         "cuando": "{dia}, {hora} to {termino}.",
-        "cuandoParte": "{dia}, at {hora}.",
         "continuar": "Continue to payment",
         "abriendo": "Opening payment…",
         "nota": "On the next step you check the total and pay. Your time is held once you press Pay. The payment page is in Spanish.",
