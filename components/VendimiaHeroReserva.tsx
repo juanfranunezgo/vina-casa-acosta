@@ -19,19 +19,20 @@ import {
 /**
  * Dv1 — La entrada del hero. Es lo primero que se ve y ya sirve para reservar:
  * tocar una fecha la deja elegida y baja al formulario. Fechas y precio salen del
- * catálogo. Sin evento publicado queda solo el botón a la consulta.
+ * catálogo, ya desde el servidor. Sin ellas queda solo el botón al formulario, y no
+ * dice «Avísame de la próxima fecha» mientras no se sepa que no hay ninguna.
  */
 export default function VendimiaHeroReserva() {
   const t = useTranslations("activities.vendimia.landing");
   const locale = useLocale();
-  const { evento } = useEventoVendimia();
+  const { evento, sinFecha } = useEventoVendimia();
   const pendiente = useAperturaPendiente(evento);
 
   if (!evento || !urlCheckoutVendimia) {
     return (
       <div className="mt-7 flex justify-center">
         <Button href="#consulta" variant="primary" size="lg" multiline>
-          {t("avisame")}
+          {sinFecha || !urlCheckoutVendimia ? t("avisame") : t("reservar")}
         </Button>
       </div>
     );

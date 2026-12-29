@@ -1,54 +1,58 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { catalogEndpoint, isOwnCatalog, isValidCatalog } from "@/lib/afeleia/contract";
 import {
   aperturaPendiente,
   checkoutDeReservas,
   debeRevisarApertura,
   leerApertura,
-  leerEventoVendimia,
+  eventoVisible,
+  leerNoticiaEvento,
   type EventoReserva,
+  type NoticiaEvento,
 } from "@/lib/vendimiaReserva";
 
 /**
- * El evento de la vendimia, leído en el navegador y compartido por la página.
+ * El evento de la vendimia, compartido por la página.
  *
- * Va del lado del cliente porque la página se regenera una vez al día y la disponibilidad cambia
- * en minutos. Mientras carga, y si no hay evento, la página muestra lo que ya trae del servidor.
+ * La página ya lo trae del servidor (`EventoInicial`), para que las fechas y «Reservar» se vean de
+ * entrada. El navegador lo vuelve a leer porque la disponibilidad cambia en minutos. Si no lo consigue,
+ * queda lo del servidor.
  */
 
-export type EstadoEvento = { cargando: boolean; evento: EventoReserva | null };
+/** Lo que trajo el servidor. Fuera de la página de la vendimia (el popup) no hay nada. */
+export const EventoInicial = createContext<EventoReserva | null>(null);
 
-const INICIAL: EstadoEvento = { cargando: true, evento: null };
+const INICIAL = { tipo: "sin_noticia" } as const satisfies NoticiaEvento;
 
-let estado = INICIAL;
+let estado: NoticiaEvento = INICIAL;
 let pedido: Promise<void> | null = null;
 const oyentes = new Set<() => void>();
 
-function publicar(siguiente: EstadoEvento) {
+function publicar(siguiente: NoticiaEvento) {
   estado = siguiente;
   oyentes.forEach((oyente) => oyente());
 }
 
-async function leerDelCatalogo(cache: RequestCache): Promise<EventoReserva | null> {
+async function leerDelCatalogo(cache: RequestCache): Promise<NoticiaEvento> {
   const endpoint = catalogEndpoint();
-  if (!endpoint) return null;
+  if (!endpoint) return INICIAL;
   try {
     const res = await fetch(endpoint, { cache, signal: AbortSignal.timeout(5_000) });
-    if (!res.ok) return null;
+    if (!res.ok) return INICIAL;
     const catalogo: unknown = await res.json();
-    if (!isValidCatalog(catalogo)) return null;
-    if (!isOwnCatalog(catalogo, process.env.NEXT_PUBLIC_AFELEIA_SITIO)) return null;
-    return leerEventoVendimia(catalogo);
+    if (!isValidCatalog(catalogo)) return INICIAL;
+    if (!isOwnCatalog(catalogo, process.env.NEXT_PUBLIC_AFELEIA_SITIO)) return INICIAL;
+    return leerNoticiaEvento(catalogo);
   } catch {
-    return null;
+    return INICIAL;
   }
 }
 
 function suscribir(oyente: () => void) {
   oyentes.add(oyente);
-  pedido ??= leerDelCatalogo("default").then((evento) => publicar({ cargando: false, evento }));
+  pedido ??= leerDelCatalogo("default").then(publicar);
   return () => {
     oyentes.delete(oyente);
   };
@@ -60,12 +64,14 @@ function suscribir(oyente: () => void) {
  * el formulario a quien lo está llenando.
  */
 export async function recargarEventoVendimia(): Promise<void> {
-  const evento = await leerDelCatalogo("no-cache");
-  if (evento) publicar({ cargando: false, evento });
+  const noticia = await leerDelCatalogo("no-cache");
+  if (noticia.tipo === "evento") publicar(noticia);
 }
 
-export function useEventoVendimia(): EstadoEvento {
-  return useSyncExternalStore(suscribir, () => estado, () => INICIAL);
+/** `sinFecha` es que se sabe que no hay; no es lo mismo que todavía no saberlo. */
+export function useEventoVendimia(): { evento: EventoReserva | null; sinFecha: boolean } {
+  const inicial = useContext(EventoInicial);
+  return eventoVisible(useSyncExternalStore(suscribir, () => estado, () => INICIAL), inicial);
 }
 
 /** Con la venta cerrada es `null`, y la página queda con la consulta. Ver `checkoutDeReservas`. */
@@ -85,7 +91,7 @@ let revisando = false;
 /** Quien espera con la página abierta entra solo: pasada la hora se vuelve a pedir el catálogo. */
 function revisarApertura() {
   if (revisando || document.visibilityState !== "visible") return;
-  if (!estado.evento || !debeRevisarApertura(estado.evento, aperturaVendimia, Date.now())) return;
+  if (estado.tipo !== "evento" || !debeRevisarApertura(estado.evento, aperturaVendimia, Date.now())) return;
   revisando = true;
   void recargarEventoVendimia().finally(() => {
     revisando = false;

@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import ActivityBreadcrumbs from "@/components/ActivityBreadcrumbs";
 import ActivityFaq, { type FaqEntry } from "@/components/ActivityFaq";
 import ActivityReservationForm from "@/components/ActivityReservationForm";
+import EventoVendimiaInicial from "@/components/EventoVendimiaInicial";
 import FechasVendimia, { HorarioVendimia } from "@/components/FechasVendimia";
 import VendimiaBarraReserva from "@/components/VendimiaBarraReserva";
 import VendimiaHeroReserva from "@/components/VendimiaHeroReserva";
@@ -18,6 +19,7 @@ import JsonLd from "@/components/JsonLd";
 import { fotoBorrosa } from "@/lib/fotoBorrosa";
 import { FUENTE_FICHA } from "@/lib/fuenteFicha";
 import { anioDeTemporada } from "@/lib/temporada";
+import { getEventoVendimia } from "@/lib/afeleia/catalog";
 import { buildVendimiaJsonLd } from "@/lib/activityJsonLd";
 import { alternatesFor } from "@/lib/alternates";
 import { CONTACT_WHATSAPP_URL } from "@/lib/contact";
@@ -42,7 +44,8 @@ import {
  * reserva acompaña todo el recorrido.
  *
  * **Ninguna fecha, precio ni cupo está escrito en este repo.** Los publica
- * Afeleia en `catalogo.eventos` y los lee el navegador. Sin esa clave la página
+ * Afeleia en `catalogo.eventos`. El servidor los pone en la página para que se vean
+ * de entrada, y el navegador los vuelve a leer. Sin esa clave la página
  * sigue con su información y la consulta de temporada. El único dato de
  * calendario propio es el mes (`VENDIMIA_MONTHS`). Lo cuida
  * `tests/vendimia-hub.test.mjs`.
@@ -50,10 +53,10 @@ import {
 
 const HUB_PATH = VENDIMIA_HUB ?? "/actividades/vendimia";
 
-// La página es estática, pero dice el año de la próxima vendimia y ese año cambia
-// solo, terminado abril. Tiene que ser un literal: Next lee la config de segmento
-// estáticamente.
-export const revalidate = 86400;
+// La portada sale con las fechas y los cupos del catálogo, así que se regenera como
+// las otras páginas que lo leen. De paso, el año de la próxima vendimia cambia solo.
+// Tiene que ser un literal: Next lee la config de segmento estáticamente.
+export const revalidate = 60;
 
 // El hero va en <picture> con dos encuadres, como los otros heros a pantalla
 // completa: la aérea 16:9 y un recorte 9:16 para pantallas verticales (ver
@@ -232,8 +235,10 @@ export default async function VendimiaPage({
     vendimia: t("breadcrumb"),
   };
 
+  const evento = await getEventoVendimia();
+
   return (
-    <>
+    <EventoVendimiaInicial evento={evento}>
       <JsonLd
         data={buildVendimiaJsonLd(
           locale,
@@ -573,6 +578,6 @@ export default async function VendimiaPage({
       )}
 
       <VendimiaBarraReserva />
-    </>
+    </EventoVendimiaInicial>
   );
 }

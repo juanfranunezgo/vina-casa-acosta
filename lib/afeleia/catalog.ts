@@ -47,6 +47,7 @@ import {
 } from "@/lib/afeleia/contract";
 import { minBottlesFrom } from "@/lib/checkout";
 import { MIN_BOTTLES } from "@/lib/compraMinima";
+import { leerEventoVendimia, type EventoReserva } from "@/lib/vendimiaReserva";
 
 /**
  * Catálogo servido por la API pública de Afeleia (contrato v1).
@@ -522,6 +523,14 @@ export async function getCatalogMeta(): Promise<CatalogMeta> {
     sitio: catalog.sitio,
     products: catalog.productos.length,
   };
+}
+
+/**
+ * El evento de la vendimia, para que la página salga del servidor con sus fechas. `null` si no hay o si
+ * no se pudo leer: el snapshot no trae eventos, y así una fecha vieja nunca se vende.
+ */
+export async function getEventoVendimia(): Promise<EventoReserva | null> {
+  return leerEventoVendimia((await loadCatalog()).catalog);
 }
 
 /**

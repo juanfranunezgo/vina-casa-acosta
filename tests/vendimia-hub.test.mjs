@@ -259,5 +259,5 @@ test("el título dice el año de la próxima vendimia, calculado y no escrito", 
   assert.match(pagina, /t\("facts\.seasonValue", \{ year \}\)/);
   // La página es estática: sin esto, pasado mayo seguiría diciendo el año
   // viejo hasta el siguiente deploy.
-  assert.match(pagina, /export const revalidate = 86400;/);
+  assert.match(pagina, /export const revalidate = 60;/);
 });

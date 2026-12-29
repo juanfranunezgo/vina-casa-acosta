@@ -245,6 +245,9 @@ function leerEvento(valor: unknown): EventoReserva | null {
   };
 }
 
+const esVendimia = (evento: unknown): boolean =>
+  esObjeto(evento) && typeof evento.slug === "string" && /^vendimia(-|$)/.test(evento.slug);
+
 /**
  * El evento de la vendimia del catálogo, o `null`. Sin la clave `eventos` (el estado de hoy) o con
  * un evento roto, la página sigue con su información y la consulta. Con más de una vendimia
@@ -253,13 +256,45 @@ function leerEvento(valor: unknown): EventoReserva | null {
 export function leerEventoVendimia(catalogo: unknown): EventoReserva | null {
   if (!esObjeto(catalogo) || !Array.isArray(catalogo.eventos)) return null;
   const vendimias = catalogo.eventos
-    .filter(
-      (e) => esObjeto(e) && typeof e.slug === "string" && /^vendimia(-|$)/.test(e.slug),
-    )
+    .filter(esVendimia)
     .map(leerEvento)
     .filter((e): e is EventoReserva => e !== null);
   const primeraFecha = (e: EventoReserva) => Math.min(...e.fechas.map((f) => Date.parse(f.inicio)));
   return vendimias.sort((a, b) => primeraFecha(a) - primeraFecha(b))[0] ?? null;
+}
+
+/** Lo que se sabe del evento: hay, seguro que no hay, o todavía no se sabe. */
+export type NoticiaEvento =
+  | { tipo: "evento"; evento: EventoReserva }
+  | { tipo: "ninguno" }
+  | { tipo: "sin_noticia" };
+
+/**
+ * `ninguno` solo con la lista de eventos en la mano y sin ninguna vendimia. Que falte la clave no lo
+ * dice: un corte de Afeleia la esconde unos minutos. Un evento roto tampoco: no se puede vender, pero
+ * existe.
+ */
+export function leerNoticiaEvento(catalogo: unknown): NoticiaEvento {
+  const evento = leerEventoVendimia(catalogo);
+  if (evento) return { tipo: "evento", evento };
+  const hayLista = esObjeto(catalogo) && Array.isArray(catalogo.eventos);
+  return hayLista && !(catalogo.eventos as unknown[]).some(esVendimia)
+    ? { tipo: "ninguno" }
+    : { tipo: "sin_noticia" };
+}
+
+/**
+ * Qué se muestra: lo del navegador, y mientras no se sepa, lo que trajo el servidor. `sinFecha` es la
+ * única puerta a «Avísame de la próxima fecha»: decirlo antes de tiempo hacía creer que no quedaban
+ * cupos, y la gente se iba (Juan Francisco, 2026-12-29).
+ */
+export function eventoVisible(
+  noticia: NoticiaEvento,
+  inicial: EventoReserva | null,
+): { evento: EventoReserva | null; sinFecha: boolean } {
+  if (noticia.tipo === "evento") return { evento: noticia.evento, sinFecha: false };
+  if (noticia.tipo === "ninguno") return { evento: null, sinFecha: true };
+  return { evento: inicial, sinFecha: false };
 }
 
 /**
