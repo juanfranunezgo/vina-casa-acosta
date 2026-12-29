@@ -192,10 +192,12 @@ Afeleia**. El contrato es «Reservas por hora» del manual de conexión, en el r
   ve completa y ofrece WhatsApp, y el JSON-LD pasa de `Product` con oferta a `Service`. Cuando un
   servicio se marca «A la venta» en el panel, el selector aparece sin deploy al abrir o recargar la
   página. Un servicio sin ningún día elegible en su rango también queda en WhatsApp.
-- **Una página que quedó abierta no se refresca sola**, a propósito: si algo cambió, lo dicen la consulta
-  de horas o `/iniciar`, que revisa todo antes de cobrar, y entonces se recarga la agenda. Si la nueva le
-  cambia a la persona el día, cuántas van o el total, se le avisa junto al total (`cambiaLoElegido`).
-  Mientras se envía, la hoja sigue con la agenda con que se envió.
+- **Una página que quedó abierta no se refresca sola**, a propósito: si cambiaron las horas, el día, las
+  personas o el servicio, lo dicen la consulta de horas o `/iniciar`, y entonces se recarga la agenda. Si
+  la nueva le cambia a la persona el día, cuántas van o el total, se le avisa junto al total
+  (`cambiaLoElegido`). Mientras se envía, la hoja sigue con la agenda con que se envió.
+- **Un alza de precio no se detecta así**: `/iniciar` no recibe el total. Con una página abierta desde
+  antes del alza, la persona ve el total nuevo recién en el checkout, antes de pagar.
 - **Una falla del navegador no le quita el formulario a nadie.** Con un `429`, un `503`, sin señal o
   pasado el plazo, sigue lo que trajo el servidor y se vuelve a pedir tres veces más (`REINTENTOS_MS`).
   Solo una respuesta buena sin el servicio lo apaga. Si falla `/iniciar`, quedan «Volver a intentar» y
@@ -1016,8 +1018,9 @@ repo pueda decidir solo.
   - Las **coordenadas** salen del propio listado de Google del negocio (el link del
     footer resuelve a `@-34.465133,-71.009675`), no de un geocode adivinado.
   - **Sin `aggregateRating`**: no hay reseñas propias publicadas y copiar las de Google
-    sería marcado falso. **Sin `availability`** en las ofertas de tours: se reservan y
-    tienen mínimo de personas, así que afirmar "InStock" diría algo que el sitio no dice.
+    sería marcado falso. **Con `availability: InStock`** en las ofertas de tours: el campo
+    describe la oferta —el tour se vende hoy, con su precio a la vista—, no el cupo de una
+    fecha ni el mínimo de personas. Sin precio no hay oferta, y tampoco `availability`.
   - **Sin `BreadcrumbList`**, y es a propósito: no existe un breadcrumb visible en
     ninguna página. Google pide que el schema refleje un rastro que el usuario ve. Si se
     agrega esa UI, el schema se suma en una línea.

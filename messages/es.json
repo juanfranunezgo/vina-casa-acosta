@@ -481,13 +481,13 @@
       "comun": "Los tres incluyen",
       "reserveStandard": "Reservar tour",
       "scheduleTitle": "Horarios",
-      "scheduleRegular": "Lunes a sábado · 10:00 – 18:00 hrs",
-      "scheduleExtended": "Jueves · 10:00 – 20:00 (horario extendido)",
-      "weekendTitle": "Domingos y feriados",
-      "weekendBody": "Solo con reserva previa · mínimo 6 personas.",
+      "scheduleRegular": "Todos los días",
+      "scheduleExtended": "Los tours parten entre las 10:00 y las 17:00",
+      "weekendTitle": "Con reserva",
+      "weekendBody": "Elige el día y la hora en la página de cada tour.",
       "planTitle": "Planifica tu visita",
-      "reservationsTitle": "Reservas",
-      "reservationsBody": "Coordina tu visita por WhatsApp."
+      "reservationsTitle": "¿Dudas?",
+      "reservationsBody": "Escríbenos por WhatsApp."
     },
     "experiences": {
       "eyebrow": "A lo largo del año",

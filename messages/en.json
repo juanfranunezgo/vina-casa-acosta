@@ -481,13 +481,13 @@
       "comun": "All three include",
       "reserveStandard": "Book this tour",
       "scheduleTitle": "Hours",
-      "scheduleRegular": "Monday to Saturday · 10:00 AM – 6:00 PM",
-      "scheduleExtended": "Thursdays · 10:00 AM – 8:00 PM (extended hours)",
-      "weekendTitle": "Sundays and holidays",
-      "weekendBody": "Reservations only · minimum 6 guests.",
+      "scheduleRegular": "Every day",
+      "scheduleExtended": "Tours start between 10:00 AM and 5:00 PM",
+      "weekendTitle": "By reservation",
+      "weekendBody": "Choose the day and time on each tour's page.",
       "planTitle": "Plan your visit",
-      "reservationsTitle": "Reservations",
-      "reservationsBody": "Arrange your visit on WhatsApp."
+      "reservationsTitle": "Questions?",
+      "reservationsBody": "Message us on WhatsApp."
     },
     "experiences": {
       "eyebrow": "Throughout the year",
