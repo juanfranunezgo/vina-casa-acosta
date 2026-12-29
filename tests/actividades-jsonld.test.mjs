@@ -194,7 +194,7 @@ test("el indice y la ficha declaran la MISMA url para la misma actividad", () =>
 test("un tour sin precio va como Service en la lista, nunca como Product sin oferta", () => {
   // Pasa cuando la agenda de Afeleia no publica el tour. El Product sin `offers` es el error critico
   // de Search Console de agosto de 2026.
-  const { priceCLP: _precio, ...sinPrecio } = ENTRADA;
+  const sinPrecio = { ...ENTRADA, priceCLP: undefined };
   const [lista] = nodes(buildActividadesJsonLd("es", COPY_INDICE, [sinPrecio]), "ItemList");
   const { item } = lista.itemListElement[0];
   assert.equal(item["@type"], "Service");

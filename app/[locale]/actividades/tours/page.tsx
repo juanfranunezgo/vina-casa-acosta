@@ -8,11 +8,12 @@ import TourPortada from "@/components/tours/TourPortada";
 import s from "@/components/tours/tours.module.css";
 import Button from "@/components/ui/Button";
 import { activityPath, categoryIndexHref } from "@/data/activities";
-import { TOURS } from "@/data/tours";
+import { TOURS, type FotoPortada } from "@/data/tours";
 import { buildToursJsonLd } from "@/lib/activityJsonLd";
 import { conPrecioDeAgenda, leerAgendaServidor } from "@/lib/agendaServidor";
 import { alternatesFor } from "@/lib/alternates";
 import { CONTACT_WHATSAPP_URL } from "@/lib/contact";
+import { fotoBorrosa } from "@/lib/fotoBorrosa";
 import { FUENTE_TOURS } from "@/lib/fuenteTours";
 import { textosDeCarteles } from "@/lib/tourTextos";
 
@@ -24,6 +25,12 @@ export const revalidate = 60;
 
 /** La portada que ya tenía Actividades, oscurecida por detrás. */
 const FOTO = "/images/actividades/hero-grupal.webp";
+const PORTADA: FotoPortada = {
+  escritorio:
+    "/images/actividades/hero-grupal-1280.webp 1280w, /images/actividades/hero-grupal-1920.webp 1920w",
+  movil: "/images/actividades/hero-grupal-movil-828.webp 828w",
+  respaldo: "/images/actividades/hero-grupal-1280.webp",
+};
 const RUTA = "/actividades/tours";
 
 export async function generateMetadata({
@@ -79,7 +86,12 @@ export default async function ToursPage({ params }: PageProps<"/[locale]/activid
       />
 
       <TourPortada
-        foto={{ src: FOTO, alt: tActividades("hero.imageAlt") }}
+        foto={PORTADA}
+        alt={tActividades("hero.imageAlt")}
+        borrosa={{
+          movil: fotoBorrosa("/images/actividades/hero-grupal-movil-828.webp"),
+          escritorio: fotoBorrosa("/images/actividades/hero-grupal-1280.webp"),
+        }}
         titulo={t("portada.titulo")}
         bajada={t("portada.bajada")}
       />

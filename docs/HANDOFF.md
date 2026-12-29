@@ -4,7 +4,7 @@ Estado real del proyecto para quien lo retome (persona o agente). `CLAUDE.md` ex
 stack y las convenciones; este archivo explica **en qué punto está**, qué no funciona
 todavía y qué trampas ya se pagaron.
 
-Última actualización: 2026-08-20.
+Última actualización: 2026-12-29.
 
 ---
 
@@ -176,6 +176,38 @@ pone rojo hasta que la lista las reconozca.
 - El catálogo da "3 horas + cierre" para *Cosecha tu historia*, que a la vez describe un
   ciclo completo de poda a embotellado. Se transcribió tal cual; probablemente sean las
   horas de cada jornada.
+
+### Tours: página propia y reserva por hora (2026-12-29)
+
+Los tres tours salieron de la ficha general. Tienen su ruta (`actividades/tours/[slug]`), una portada
+que los reúne (`/actividades/tours`, que antes redirigía) y su reserva por hora contra la **agenda de
+Afeleia**. El contrato es «Reservas por hora» del manual de conexión, en el repo privado.
+
+- **Ningún precio, hora, mínimo, máximo ni fecha está en este repo.** Los da `GET /agenda` del
+  checkout. El servidor la lee para el HTML (`lib/agendaServidor.ts`, con `revalidate = 60`) y el
+  navegador la vuelve a pedir (`lib/agendaTienda.ts`). De ahí sale también el precio del índice, del
+  JSON-LD y de `llms.txt`.
+- **La agenda es el interruptor.** Si no contesta, responde `404` o no trae el servicio, la página se
+  ve completa y ofrece WhatsApp, y el JSON-LD pasa de `Product` con oferta a `Service`. Cuando un
+  servicio se marca «A la venta» en el panel, el selector aparece solo, sin deploy.
+- **Los servicios en Afeleia se llaman `ombu`, `bera` y `carmenere`**, igual que los slugs de
+  `data/activities.ts`. Con otro nombre, el tour queda en WhatsApp.
+- **`lib/agenda.ts` copia las reglas de `apps/checkout/src/lib/agenda-input.ts`** de Afeleia: si
+  cambian allá, cambian acá. Varios rechazos del checkout salen sin CORS y la web no los puede leer.
+- **Origen registrado:** el checkout solo contesta a los orígenes de la viña. En un deploy preview y en
+  `localhost` el navegador no puede leer la agenda, así que se ve la versión de WhatsApp.
+- **Datos de quien reserva:** viven en el estado del formulario y en el cuerpo del `POST`. No van a
+  ninguna dirección, al almacenamiento del navegador ni al mensaje de WhatsApp.
+- **Fotos y dibujos:** `npm run fotos:tours`, desde `_fuentes-fotos/tours/`. Las botellas son las fotos
+  de estudio originales de la viña, recortadas sin retocar. **La galería tiene lugar para más:** una
+  foto nueva en `photos.gallery.more` (`data/activities.ts`), con su `alt` en los tres idiomas, aparece sola.
+- **Trampa pagada:** la letra cobre de la entrada va en SVG. Con `background-clip: text`, Chrome la
+  borra cuando la entrada gira.
+- **Los tres botones de los correos** entraron al `Button`: variantes `tour` y `claro`, tamaño `pildora`.
+
+**Pendiente:** validar con la viña los textos nuevos, y el inglés y el portugués con una persona. El
+bloque «Planifica tu visita» del índice todavía dice horarios y un mínimo escritos a mano, que no son
+los de la agenda.
 
 ### Reservas con anticipación y hora de Chile (PR #6, 2026-09-23)
 

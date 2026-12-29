@@ -1,7 +1,6 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import FotoBorrosa from "@/components/FotoBorrosa";
-import { fotoBorrosa } from "@/lib/fotoBorrosa";
+import type { FotoPortada } from "@/data/tours";
 import { FUENTE_TOURS } from "@/lib/fuenteTours";
 import s from "./tours.module.css";
 
@@ -12,13 +11,21 @@ import s from "./tours.module.css";
 export default function TourPortada({
   tour,
   foto,
+  alt,
+  position,
+  borrosa,
   titulo,
   bajada,
   dibujo,
   children,
 }: {
   tour?: string;
-  foto: { src: string; alt: string; position?: string };
+  foto: FotoPortada;
+  alt: string;
+  /** `object-position` del encuadre apaisado; el vertical ya viene recortado en su lugar. */
+  position?: string;
+  /** Las miniaturas borrosas, mientras baja la foto. */
+  borrosa: { movil?: string; escritorio?: string };
   titulo: string;
   bajada: string;
   dibujo?: ReactNode;
@@ -28,11 +35,16 @@ export default function TourPortada({
     <section
       data-tour={tour}
       className={`${s.tour} ${s.portada} ${dibujo ? "" : s.portadaBaja} ${FUENTE_TOURS}`}
-      style={{ "--foco": foto.position } as React.CSSProperties}
+      style={{ "--foco": position } as React.CSSProperties}
     >
       <div className={s.fondo}>
-        <FotoBorrosa escritorio={fotoBorrosa(foto.src)} className={s.fondoFoto} />
-        <Image src={foto.src} alt={foto.alt} fill preload sizes="100vw" quality={70} className={s.fondoFoto} />
+        <FotoBorrosa {...borrosa} className={s.fondoFoto} />
+        <picture>
+          {/* `sizes` lleva el alto: con `object-cover` la foto se estira hasta cubrirlo. */}
+          <source media="(min-aspect-ratio: 3/4)" srcSet={foto.escritorio} sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" />
+          <source srcSet={foto.movil} sizes="100vw" />
+          <img src={foto.respaldo} alt={alt} fetchPriority="high" decoding="async" className={s.fondoFoto} />
+        </picture>
       </div>
       <div className={s.portadaTexto} data-hero-text>
         <h1>{titulo}</h1>

@@ -2,6 +2,7 @@
 //
 // Las fuentes viven en `_fuentes-fotos/tours/`, fuera del repo, y nunca se sobrescriben:
 // - los dibujos de las etiquetas (el ombú claro y en tinta, el ñandú, el letrero y su queltehue);
+// - `../actividades/<tour>/`: la foto de portada de siempre, que acá va oscurecida por detrás del dibujo;
 // - `botellas/`: las fotos de estudio de la viña (5304×7952) recortadas sobre transparente. El recorte
 //   no redibuja nada ni cambia el color: solo saca el fondo y reduce (`botellas/recortar.py`).
 //
@@ -41,6 +42,38 @@ const botellas = [
   "yaray-gua-tinto",
 ];
 
+// La portada, en dos encuadres: el apaisado y uno vertical para celular, centrado donde está la gente
+// (`foco`, el mismo eje de `heroPosition`). Van bajo un velo oscuro, así que aguantan más compresión que una
+// foto a la vista: en un celular con mala señal son varios segundos menos.
+const portadas = [
+  { slug: "ombu", source: "_MG_1027.jpg", foco: 0.5, quality: 62 },
+  // Follaje y grava: a la calidad de las otras pesaba el triple.
+  { slug: "bera", source: "DSC08589.jpg", foco: 0.5, quality: 46 },
+  { slug: "carmenere", source: "DSC08581.jpg", foco: 0.72, quality: 54 },
+];
+const ANCHOS = { escritorio: [1280, 1920], movil: [540, 720] };
+const PROPORCION_MOVIL = 9 / 17;
+
+const guardarPortada = async ({ slug, source, foco, quality }) => {
+  const foto = await sharp(await readFile(join(SOURCE, "..", "actividades", slug, source))).rotate().toBuffer();
+  const { width, height } = await sharp(foto).metadata();
+  const angosto = Math.round(height * PROPORCION_MOVIL);
+  const left = Math.round(Math.min(Math.max(width * foco - angosto / 2, 0), width - angosto));
+  const vertical = await sharp(foto).extract({ left, top: 0, width: angosto, height }).toBuffer();
+  await Promise.all(
+    Object.entries(ANCHOS).flatMap(([encuadre, anchos]) =>
+      anchos.map(async (ancho) => {
+        const salida = `portada-${slug}-${encuadre}-${ancho}.webp`;
+        const info = await sharp(encuadre === "movil" ? vertical : foto)
+          .resize({ width: ancho })
+          .webp({ quality, effort: 6 })
+          .toFile(join(OUTPUT, salida));
+        console.log(`✓ ${salida} ${info.width}×${info.height} · ${Math.round(info.size / 1024)} KB`);
+      }),
+    ),
+  );
+};
+
 const guardar = async (entrada, salida, height, webp, density) => {
   // `trim` saca la transparencia de alrededor: el tamaño en pantalla es el del dibujo, no el del lienzo.
   const recortada = await sharp(entrada, density ? { density } : {}).trim({ threshold: 1 }).toBuffer();
@@ -58,6 +91,7 @@ await stat(SOURCE).catch(() => {
 await mkdir(OUTPUT, { recursive: true });
 
 await Promise.all([
+  ...portadas.map(guardarPortada),
   ...dibujos.map(async ({ source, output, height, webp, density }) =>
     guardar(await readFile(join(SOURCE, source)), output, height, webp, density),
   ),

@@ -35,6 +35,7 @@ import {
   fotosDeTour,
   galeriaDeTour,
   getTour,
+  portadaDeTour,
   TOURS,
   type IconoPaso,
 } from "@/data/tours";
@@ -44,6 +45,7 @@ import { buildActivityMetadata } from "@/lib/activityMetadata";
 import { servicioDe } from "@/lib/agenda";
 import { conPrecioDeAgenda, leerAgendaServidor } from "@/lib/agendaServidor";
 import { CONTACT_WHATSAPP_URL, GOOGLE_MAPS_URL } from "@/lib/contact";
+import { fotoBorrosa } from "@/lib/fotoBorrosa";
 import { FUENTE_TOURS } from "@/lib/fuenteTours";
 import { textosDeCarteles } from "@/lib/tourTextos";
 
@@ -142,7 +144,10 @@ export default async function TourPage({ params }: PageProps<"/[locale]/activida
       {/* Dt1 — Portada */}
       <TourPortada
         tour={slug}
-        foto={{ src: tour.image, alt: tItem(`${slug}.photos.hero`), position: tour.heroPosition }}
+        foto={portadaDeTour(tour.slug)}
+        alt={tItem(`${slug}.photos.hero`)}
+        position={tour.heroPosition}
+        borrosa={{ escritorio: fotoBorrosa(tour.image) }}
         titulo={nombre}
         bajada={bajada}
         dibujo={<TourDibujo slug={tour.slug} sizes="(min-width: 760px) 480px, 90vw" prioridad />}

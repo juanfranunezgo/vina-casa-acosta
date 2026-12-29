@@ -67,14 +67,15 @@ Sistema de IDs para referirse a páginas y secciones del sitio de forma rápida 
 ## Dd — Detalle de actividad (`app/[locale]/actividades/[categoria]/[slug]/page.tsx`)
 
 Subpágina dinámica de D (una actividad por página). Mismo patrón que `Cd`.
-La ruta lleva la categoría: `/actividades/tours/ombu`, `/actividades/talleres/pizzas`.
+La ruta lleva la categoría: `/actividades/talleres/pizzas`. **Los tours tienen página propia desde el
+2026-12-29** (ver `Dt`): esta ficha ya no los dibuja.
 
 | ID | Sección |
 |---|---|
 | Dd1 | Hero con el texto centrado y sin antetítulo → migas centradas → (Dd2) → ficha rápida → intro. La ficha rápida (Lugar · Duración · Participantes · Reservas) es una tarjeta blanca sin bordes que flota sólo por su sombra, con íconos `IconBadge` (2026-09-24). Con `heroBooking` (hoy sólo el yoga) el hero suma el precio y los dos botones de reserva, para que en celular se vean sin bajar |
 | Dd2 | Píldora de secciones (Detalle · Galería · Preguntas, si hay · **Reserva** en vino) entre las migas y la ficha rápida. Al bajar queda pegada bajo el navbar, en celular y escritorio, y una pastilla oscura se desliza a la sección en pantalla (`components/ActivitySectionNav.tsx`). Acompaña hasta el final de la reserva **En celular va fija abajo de la pantalla desde el 2026-10-12** (pedido de Juan Francisco: "para que no estorbe donde va la vista"), más angosta, y el carrito flotante sube para no quedar debajo; se esconde al pasar el formulario. En escritorio sigue pegada bajo el navbar. |
 | ~~Dd3~~ | Retirada el 2026-09-24: la caja "¿Cuándo se hace?" con la franja de 12 meses decía "Todo el año" en once de catorce fichas. En las de temporada, los meses pasan a las condiciones de Dd5 (`lib/temporada.ts`). El ID no se reasigna |
-| Dd4 | Detalle — tickets (tours) o programa de la jornada (talleres · experiencias). Si la actividad declara `schedule`, el programa va con horario: una regla proporcional de la mañana y cada etapa con sus minutos (`components/ActivitySchedule.tsx`); una etapa puede traer su carta (`components/ActivityMenu.tsx`) |
+| Dd4 | Detalle — lo que incluye (talleres) o programa de la jornada (experiencias). Si la actividad declara `schedule`, el programa va con horario: una regla proporcional de la mañana y cada etapa con sus minutos (`components/ActivitySchedule.tsx`); una etapa puede traer su carta (`components/ActivityMenu.tsx`) |
 | Dd5 | Tarjeta de reserva: precio **o** "a consultar", más condiciones. Con `priceExcludesVAT` el precio dice "+ IVA" junto a la cifra |
 | Dd6 | Galería: apertura 16:9 + hasta tres verticales 2:3; lo que no cabe, detrás de **"Ver más fotos"** en columnas (`gallery.more`, desde el 2026-09-29). Placeholder si la actividad no tiene fotos |
 | Dd6b | Preguntas frecuentes (`components/ActivityFaq.tsx`): una tarjeta con sombra por pregunta y "Expandir todo". Sólo si la actividad trae `faq` en messages; hoy, el yoga. Sin marcado `FAQPage`: Google lo limita a sitios de gobierno y salud desde 2023 |
@@ -94,6 +95,38 @@ queda es la franja de condiciones dentro de la tarjeta de precio. Desde el mismo
 **todo el sitio** va en blanco: el token `--color-background` / `--color-surface` pasó de
 #FBF9F8 a #FFFFFF y las bandas grises de página (portada, vinos, Vendimia, Historia,
 pie) pasaron a `bg-surface`. Las tarjetas grises dentro de las páginas se quedan.
+
+## Dt — Página de un tour (`app/[locale]/actividades/tours/[slug]/page.tsx`)
+
+Los tres tours, con su reserva por hora. Diseño aprobado el 2026-12-29: el mundo de los correos de la
+reserva (el dibujo de la etiqueta, la entrada con letra cobre). Títulos y paradas van al centro.
+
+| ID | Sección |
+|---|---|
+| Dt1 | Portada: la foto del tour oscurecida por detrás, el nombre, el dibujo de su etiqueta y **la tira** con precio, duración, mínimo y el botón a la reserva (`TourPortada`, `TourTira`). Debajo, las migas |
+| Dt2 | El recorrido: cinco paradas con su ícono (`IconBadge`), foto y texto, unidas por la perforación de la entrada. En celular van de a dos |
+| Dt3 | Los vinos: las botellas de la cata sobre el papel de la entrada de ese tour |
+| Dt4 | **Reserva** (`#reserva`, `TourReserva`): personas, día, hora y contacto, con la entrada que se escribe sola. Sin agenda, WhatsApp |
+| Dt5 | Antes de venir: cómo llegar, un grupo a la vez, la cata y la entrada por correo |
+| Dt6 | Galería: las fotos que sobran del recorrido (`galeriaDeTour`). Las nuevas entran por `photos.gallery.more` |
+| Dt7 | Los otros dos tours, como carteles |
+| Dt8 | Cierre con WhatsApp |
+
+En celular acompaña una barra fija (`TourBarra`), que se esconde sobre la portada y la reserva.
+
+**Ningún precio, hora, mínimo, máximo ni fecha se escribe en el repo**: los publica la agenda de
+Afeleia — ver `docs/HANDOFF.md`, `tests/agenda.test.mjs` y `tests/tours-pagina.test.mjs`.
+
+## Dc — Portada de categoría (`app/[locale]/actividades/tours/page.tsx`)
+
+| ID | Sección |
+|---|---|
+| Dc1 | Portada: la foto de Actividades oscurecida y el título |
+| Dc2 | Los tres tours, como carteles |
+| Dc3 | Cierre con WhatsApp |
+
+Existe solo la de tours. `/actividades/talleres` y `/actividades/experiencias` siguen redirigiendo en
+307 al índice.
 
 ## Dv — Hub de Vendimia (`app/[locale]/actividades/vendimia/page.tsx`)
 
@@ -117,11 +150,10 @@ pie) pasaron a `bg-surface`. Las tarjetas grises dentro de las páginas se queda
 `rounded-xl` son **24px** y `rounded-2xl` son **16px** — al revés de lo que
 sugieren los nombres de Tailwind.
 
-## Dc, De — Reservados (aún no existen)
+## De — Reservado (aún no existe)
 
 | ID | Página | Estado |
 |---|---|---|
-| Dc | Landing de categoría (`/actividades/tours`, `/talleres`, `/experiencias`) | Reservado. Hoy esas URLs redirigen en 307 al ancla del índice. |
 | De | Eventos privados (`/actividades/eventos-privados`) | Reservado. Hoy es la sección D4 del índice. |
 
 ## E — Contacto (`app/[locale]/contacto/page.tsx`)

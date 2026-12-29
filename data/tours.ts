@@ -90,6 +90,22 @@ export const ESCENAS: Record<TourSlug, EscenaTour> = {
   },
 };
 
+/** Los dos encuadres de una portada: el apaisado y el vertical para celular. */
+export type FotoPortada = { escritorio: string; movil: string; respaldo: string };
+
+/** La foto de siempre de cada tour, que va oscurecida detrás del dibujo (`npm run fotos:tours`). */
+export function portadaDeTour(slug: TourSlug): FotoPortada {
+  const archivo = (encuadre: string, ancho: number) =>
+    `/images/tours/portada-${slug}-${encuadre}-${ancho}.webp`;
+  const juego = (encuadre: string, anchos: number[]) =>
+    anchos.map((ancho) => `${archivo(encuadre, ancho)} ${ancho}w`).join(", ");
+  return {
+    escritorio: juego("escritorio", [1280, 1920]),
+    movil: juego("movil", [540, 720]),
+    respaldo: archivo("escritorio", 1280),
+  };
+}
+
 export type Tour = Activity & { slug: TourSlug };
 
 const esTour = (activity: Activity): activity is Tour => activity.slug in ESCENAS;
