@@ -361,8 +361,14 @@ misma búsqueda es peor que una.
 
 **Adultos y menores (2026-11-26).** Pedido de la viña: no se puede reservar sin un adulto, y cada adulto trae hasta `MENORES_POR_ADULTO` (2) menores de cualquier edad, también los de 0 a 5 (decidido con la viña). La regla vive en `revisarAcompanantes` (`lib/vendimiaReserva.ts`): deja sumar menores en cualquier orden, pero frena Continuar diciendo cuántos adultos faltan, y vuelve a revisarse antes del `POST`. Bajo Continuar va «¿Necesitas ayuda? Contáctanos», un WhatsApp con un texto fijo sin datos de la reserva. **Afeleia no la revisa**: quien arme la llamada a mano se la salta. Los nombres de las entradas («Adultos», «Niños») los pone el panel; la web agrega la edad debajo a partir de `edad_min` y `edad_max`.
 
-**Reservas pagadas desde la Vendimia 2027 (2026-11-22).** Dv7 lee `catalogo.eventos` en el
-navegador, pide los datos y hace `POST /iniciar` con `{ reserva }`; el checkout de Afeleia
+**La portada trae las fechas desde el servidor (2026-12-29).** Antes la página salía con «Avísame de la
+próxima fecha» y las fechas aparecían recién cuando el navegador leía el catálogo: parecía que no
+quedaban cupos. Ahora el servidor entrega el evento (`getEventoVendimia`, `EventoVendimiaInicial`) y el
+navegador solo lo actualiza. Con la venta abierta, «Avísame…» aparece únicamente si el catálogo trae su
+lista de eventos y no hay ninguna vendimia: una falla, o la clave `eventos` escondida por un corte, dejan
+lo del servidor o un «Reservar» a secas (`eventoVisible`).
+
+**Reservas pagadas desde la Vendimia 2027 (2026-11-22).** Dv7 lee `catalogo.eventos`, pide los datos y hace `POST /iniciar` con `{ reserva }`; el checkout de Afeleia
 revisa y cobra. Fechas, rangos, precios y cupos **no se escriben en este repo**. Sin la clave
 `eventos` (o sin `NEXT_PUBLIC_AFELEIA_CHECKOUT_URL`) la página sigue con la consulta de
 temporada. Las reglas de `lib/vendimiaReserva.ts` son copia de
@@ -829,8 +835,8 @@ del Cachapoal"**, y la descripción nombra San Vicente de Tagua Tagua.
 - **Se lee también en la página**, no sólo en Google: el dato de temporada de Dv2 dice
   "Abril · Mayo 2027". El título de un resultado que la página no respalda es justo lo que
   Google reescribe.
-- **La página pasó a regenerarse una vez al día** (`revalidate = 86400`). Es estática, y sin
-  eso seguiría diciendo el año viejo hasta el siguiente deploy.
+- **La página se regenera sola** (cada 60 segundos desde el 2026-12-29, como las que leen el
+  catálogo). Sin eso seguiría diciendo el año viejo hasta el siguiente deploy.
 - **Sigue sin publicar una fecha exacta**: el año de la temporada no es un día. Los tests
   del hub exigen que el bloque de mensajes no traiga ningún año escrito.
 - Con la marca, el título mide 66 caracteres en español: Google corta cerca de los 60 y lo

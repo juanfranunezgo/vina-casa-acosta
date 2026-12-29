@@ -18,7 +18,7 @@ import { formatoPrecio, precioAdultoDesde } from "@/lib/vendimiaReserva";
 export default function VendimiaBarraReserva() {
   const t = useTranslations("activities.vendimia.landing");
   const locale = useLocale();
-  const { evento } = useEventoVendimia();
+  const { evento, sinFecha } = useEventoVendimia();
   const pendiente = useAperturaPendiente(evento);
   const [visible, setVisible] = useState(false);
 
@@ -72,7 +72,7 @@ export default function VendimiaBarraReserva() {
           )}
         </p>
         <Button href="#consulta" variant="primary" multiline className="shrink-0">
-          {abierta ? (pendiente ? t("verFechas") : t("reservar")) : t("avisarme")}
+          {sinFecha || !urlCheckoutVendimia ? t("avisarme") : pendiente ? t("verFechas") : t("reservar")}
         </Button>
       </div>
     </div>
