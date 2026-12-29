@@ -183,3 +183,9 @@ export function filasDeGaleria(fotos: FotoGaleria[]): FotoGaleria[][] {
   }
   return [...filas, quedan].filter((fila) => fila.length > 0);
 }
+
+/** Lo que incluyen todos los tours, en el orden del primero. El resto es lo propio de cada uno. */
+export function incluyenTodos(listas: readonly (readonly string[])[]): string[] {
+  const [primera = [], ...otras] = listas;
+  return primera.filter((punto) => otras.every((lista) => lista.includes(punto)));
+}

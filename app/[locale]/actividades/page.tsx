@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Check, CheckCircle2, Clock, CalendarDays, MessageCircle, ArrowUpRight, ArrowRight, Star } from "lucide-react";
+import { Check, CheckCircle2, Clock, CalendarDays, MessageCircle, ArrowUpRight, ArrowRight } from "lucide-react";
 import FotoBorrosa from "@/components/FotoBorrosa";
 import InstagramIcon from "@/components/icons/InstagramIcon";
 import Reveal from "@/components/Reveal";
@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button";
 import IconBadge from "@/components/ui/IconBadge";
 import ActivitiesTabs from "@/components/ActivitiesTabs";
 import CategoryChooserCard from "@/components/CategoryChooserCard";
+import TourTarjeta from "@/components/tours/TourTarjeta";
 import {
   tours,
   activityPath,
@@ -17,7 +18,9 @@ import {
   categoryDoors,
   VENDIMIA_HUB,
 } from "@/data/activities";
+import { TOURS, incluyenTodos } from "@/data/tours";
 import { conPrecioDeAgenda, leerAgendaServidor } from "@/lib/agendaServidor";
+import { textosDeCarteles } from "@/lib/tourTextos";
 import { fotoBorrosa } from "@/lib/fotoBorrosa";
 import { CONTACT_WHATSAPP_URL, CONTACT_PHONE_DISPLAY, INSTAGRAM_URL } from "@/lib/contact";
 import { alternatesFor } from "@/lib/alternates";
@@ -97,6 +100,12 @@ export default async function ActividadesPage({
   // El precio de los tours lo publica la agenda de Afeleia; sin agenda, la tarjeta sale sin cifra.
   const agenda = await leerAgendaServidor();
   const toursConPrecio = tours.map((tour) => conPrecioDeAgenda(tour, agenda));
+  const incluye = (slug: string) => tTour.raw(`${slug}.highlights`) as string[];
+  const comunes = incluyenTodos(TOURS.map(({ slug }) => incluye(slug)));
+  const tarjetas = (await textosDeCarteles(locale, TOURS, agenda)).map((cartel) => ({
+    ...cartel,
+    propios: incluye(cartel.tour.slug).filter((punto) => !comunes.includes(punto)),
+  }));
 
   // Solo los tours: son los que tienen ficha propia y precio a la vista. Las
   // `experiences` no tienen página de detalle ni precio publicado acá.
@@ -112,14 +121,6 @@ export default async function ActividadesPage({
       image: tour.image,
     })),
   );
-
-  const priceLocale = locale === "pt" ? "pt-BR" : locale === "en" ? "en-US" : "es-CL";
-  const formatPrice = (amount: number) =>
-    new Intl.NumberFormat(priceLocale, {
-      style: "currency",
-      currency: "CLP",
-      maximumFractionDigits: 0,
-    }).format(amount);
 
   return (
     <>
@@ -235,91 +236,33 @@ export default async function ActividadesPage({
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-12">
-            {toursConPrecio.map((tour, idx) => {
-              const highlights = tTour.raw(`${tour.slug}.highlights`) as string[];
-              return (
-                <Reveal key={tour.slug} delay={idx * 100}>
-                  {/* La tarjeta destacada es la del tour premium, no una posición
-                      fija: el orden de `tours` va de menor a mayor precio. Se
-                      distingue por anillo y sombra, sin desalinearse de la fila. */}
-                  <article
-                    className={`relative bg-surface-container-low rounded-xl overflow-hidden group h-full flex flex-col hover:-translate-y-1 hover:shadow-[0_24px_48px_-12px_rgba(27,28,28,0.12)] transition-all duration-300 ${
-                      tour.premium ? "ring-1 ring-primary/25 ambient-shadow-lg" : ""
-                    }`}
-                  >
-                    {/* La tarjeta completa enlaza al detalle; el botón "Reservar"
-                        (z superior) salta directo a la reserva sin anidar <a>. */}
-                    <Link
-                      href={`/${locale}${activityPath(tour)}`}
-                      className="absolute inset-0 z-[1]"
-                      aria-label={tTour(`${tour.slug}.name`)}
-                    />
-                    <div className="relative h-64 overflow-hidden">
-                      <Image
-                        src={tour.image}
-                        alt={tTour(`${tour.slug}.name`)}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                      {/* Distintivo discreto: vidrio sobre la foto, no una etiqueta
-                          blanca que compite con el título de la tarjeta. */}
-                      {tour.premium && (
-                        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-2.5 py-1 font-body text-[10px] font-medium uppercase tracking-[0.16em] text-white/90 backdrop-blur-md">
-                          <Star className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          Premium
-                        </span>
-                      )}
-                    </div>
-                    <div className="p-6 flex flex-col flex-grow">
-                      <div className="flex justify-between items-start mb-4 gap-3">
-                        <h3 className="font-display text-2xl text-primary">{tTour(`${tour.slug}.name`)}</h3>
-                        {/* Sin precio publicado no se muestra badge: el texto de
-                            "a consultar" llega con la tarjeta bimodal de la ficha. */}
-                        {tour.priceCLP !== undefined && (
-                          <span className="shrink-0 font-body text-body-md font-semibold tabular-nums text-on-surface bg-surface-container-high px-3 py-1 rounded-full">
-                            {formatPrice(tour.priceCLP)}
-                          </span>
-                        )}
-                      </div>
-                      {/* El sobrante de altura va DEBAJO de los puntos, no en la
-                          descripción: las tres tarjetas miden lo mismo y la que
-                          menos puntos tiene es la que más sobrante reparte. Con
-                          `flex-grow` en la descripción, esa era la de Ombú y su
-                          lista arrancaba 80px más abajo que las vecinas. */}
-                      {/* Piso de cuatro líneas: la de Carménère ocupa tres y sin
-                          esto su lista arranca 24px más arriba que las vecinas.
-                          Es piso, no techo — si el texto crece, crece. */}
-                      <p className="font-body text-body-md text-on-surface-variant mb-4 md:min-h-24">
-                        {tTour(`${tour.slug}.description`)}
-                      </p>
-                      <ul className="space-y-2 mb-6 flex-grow">
-                        {highlights.map((h) => (
-                          <li
-                            key={h}
-                            className="font-body text-body-md text-on-surface flex items-start gap-2.5"
-                          >
-                            <Check className="h-4 w-4 text-wine-accent mt-1 shrink-0" aria-hidden="true" />
-                            {h}
-                          </li>
-                        ))}
-                      </ul>
-                      <Button
-                        href={`/${locale}${activityPath(tour)}#reserva`}
-                        variant={tour.premium ? "primary" : "outline"}
-                        fullWidth
-                        className="z-[2]"
-                      >
-                        {tour.premium ? t("tours.reservePremium") : t("tours.reserveStandard")}
-                      </Button>
-                    </div>
-                  </article>
-                </Reveal>
-              );
-            })}
+          <div className="grid grid-cols-1 gap-gutter md:grid-cols-3">
+            {tarjetas.map(({ tour, textos, propios }, idx) => (
+              <Reveal key={tour.slug} delay={idx * 100}>
+                {/* La destacada es la del tour premium, no una posición fija. */}
+                <TourTarjeta
+                  locale={locale}
+                  tour={tour}
+                  textos={textos}
+                  propios={propios}
+                  reservar={t("tours.reserveStandard")}
+                />
+              </Reveal>
+            ))}
           </div>
+
+          {/* Lo que comparten, una sola vez: repetido en cada tarjeta tapaba en qué se diferencian. */}
+          <Reveal className="mb-12 mt-8 flex flex-col items-center gap-x-7 gap-y-3 lg:flex-row lg:flex-wrap lg:justify-center">
+            <h3 className="font-body text-body-md font-semibold text-primary">{t("tours.comun")}</h3>
+            <ul className="flex flex-col gap-x-7 gap-y-2 sm:flex-row sm:flex-wrap sm:justify-center">
+              {comunes.map((punto) => (
+                <li key={punto} className="flex items-start gap-2 font-body text-body-md text-on-surface">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-wine-accent" aria-hidden="true" />
+                  {punto}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
 
           <Reveal className="text-center mb-8">
             {/* Mismo antetítulo que abre cada sección de esta página: itálica

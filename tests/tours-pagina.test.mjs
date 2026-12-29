@@ -255,3 +255,19 @@ test("con un solo precio, la página dice que los niños también cuentan", () =
   }
   assert.equal(bundles.pt.activities.tours.reserva.hasta, "até às {hora}");
 });
+
+test("en Actividades, lo que comparten los tres tours va una vez y cada tarjeta dice lo suyo", async () => {
+  const { incluyenTodos } = await import("@/data/tours");
+  const propios = { ombu: 1, bera: 2, carmenere: 3 };
+  for (const locale of LOCALES) {
+    const listas = TOURS.map(({ slug }) => bundles[locale].activities.items[slug].highlights);
+    const comunes = incluyenTodos(listas);
+    // Si alguien reescribe uno solo de los tres, dejarían de ser iguales y volvería la lista repetida.
+    assert.equal(comunes.length, 4, `${locale}: ${comunes}`);
+    TOURS.forEach(({ slug }, i) => {
+      const suyos = listas[i].filter((punto) => !comunes.includes(punto));
+      assert.equal(suyos.length, propios[slug], `${locale}: ${slug}`);
+    });
+  }
+  assert.deepEqual(incluyenTodos([]), []);
+});

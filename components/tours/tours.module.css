@@ -75,11 +75,10 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  height: clamp(660px, 100svh - 16px, 900px);
-  margin: 8px;
-  padding: clamp(96px, 11.5svh, 116px) 14px clamp(14px, 3.6vw, 48px);
+  /* A todo el ancho y sin puntas redondeadas, como las otras portadas del sitio. */
+  height: clamp(660px, 100svh, 1000px);
+  padding: clamp(104px, 12.5svh, 124px) 14px clamp(20px, 3.6vw, 48px);
   overflow: hidden;
-  border-radius: 36px;
   background: var(--escena);
   color: #fff;
   text-align: center;
@@ -164,6 +163,7 @@
 /* El ombú es el más ancho: en celular manda el ancho, o se le cortan el perfil y las raíces. Va apoyado
    abajo, para que siga saliendo de la tira. */
 .tour[data-tour="ombu"] .dibujo > img,
+.tarjetaFoto[data-dibujo="ombu"] .dibujo > img,
 .cartel[data-dibujo="ombu"] .dibujo > img {
   top: auto;
   bottom: 0;
@@ -315,7 +315,7 @@
 /* ── Secciones ── */
 
 .migas {
-  padding: 22px var(--lado) 0;
+  padding: 22px 16px 0;
 }
 .seccion {
   padding: clamp(56px, 7.5vw, 112px) var(--lado) 0;
@@ -1205,6 +1205,25 @@
 .cartel[data-dibujo="bera"] .dibujo > img {
   height: min(118cqh, 204cqw);
 }
+/* La tarjeta del índice de Actividades: el mismo cartel, solo la foto con su dibujo. */
+.tarjetaFoto {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 400px;
+  padding: 26px 20px 0;
+  overflow: hidden;
+  background: #15100e;
+  text-align: center;
+}
+.tarjetaFoto .dibujo {
+  margin: 14px 0 0;
+}
+.tarjetaFoto[data-dibujo="bera"] .dibujo > img {
+  height: min(124cqh, 204cqw);
+}
 .dudas {
   display: grid;
   gap: 24px;
@@ -1245,6 +1264,7 @@
 /* En la página de los tres, los carteles son la página: más altos y sin aire entre ellos. */
 .cartelesPortada {
   gap: 8px;
+  margin-top: 8px;
 }
 @media (min-width: 761px) {
   .cartelesPortada .cartel {
