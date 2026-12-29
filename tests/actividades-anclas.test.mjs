@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import {
   ACTIVITY_CATEGORIES,
   CATEGORIES_WITH_INDEX_ANCHOR,
+  CATEGORIES_WITH_LANDING,
   categoryIndexHref,
 } from "../data/activities.ts";
 
@@ -56,9 +57,20 @@ test("una categoria sin seccion enlaza al indice sin fragmento", () => {
   assert.equal(categoryIndexHref("es", sinAncla), "/es/actividades");
 });
 
-test("una categoria con seccion enlaza a su ancla", () => {
-  const [conAncla] = CATEGORIES_WITH_INDEX_ANCHOR;
-  assert.equal(categoryIndexHref("pt", conAncla), `/pt/actividades#${conAncla}`);
+test("una categoria con portada propia enlaza a ella, y si no, a su seccion", () => {
+  for (const categoria of CATEGORIES_WITH_LANDING) {
+    assert.equal(categoryIndexHref("pt", categoria), `/pt/actividades/${categoria}`);
+  }
+  for (const categoria of CATEGORIES_WITH_INDEX_ANCHOR) {
+    if (CATEGORIES_WITH_LANDING.includes(categoria)) continue;
+    assert.equal(categoryIndexHref("pt", categoria), `/pt/actividades#${categoria}`);
+  }
+});
+
+test("toda portada de categoria existe como pagina", async () => {
+  for (const categoria of CATEGORIES_WITH_LANDING) {
+    await readFile(new URL(`../app/[locale]/actividades/${categoria}/page.tsx`, import.meta.url), "utf8");
+  }
 });
 
 test("la miga no se identifica por href: dos niveles pueden compartir destino", async () => {
@@ -88,6 +100,10 @@ test("el redirect de una URL padre lleva fragmento solo si la categoria tiene an
     const regla = redirects.find(
       (r) => r.source === `/:locale(es|en|pt)/actividades/${categoria}`,
     );
+    if (CATEGORIES_WITH_LANDING.includes(categoria)) {
+      assert.equal(regla, undefined, `${categoria} tiene portada: un redirect la taparia`);
+      continue;
+    }
     assert.ok(regla, `falta el redirect padre de ${categoria}`);
     assert.equal(
       regla.destination.includes("#"),

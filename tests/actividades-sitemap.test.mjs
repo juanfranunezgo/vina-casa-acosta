@@ -46,15 +46,19 @@ test("no quedo ninguna URL plana de actividad", () => {
 });
 
 test("ninguna URL del sitemap es una que redirige", () => {
-  // Las URLs padre de categoria redirigen en 307. Anunciar en el sitemap algo
+  // Las URLs padre sin portada redirigen en 307. Anunciar en el sitemap algo
   // que redirige es pedirle a Google que rastree un salto de mas.
   for (const url of urls) {
     assert.doesNotMatch(
       url,
-      /\/actividades\/(tours|talleres|experiencias)$/,
+      /\/actividades\/(talleres|experiencias)$/,
       `${url} redirige, no corresponde anunciarla`,
     );
   }
+});
+
+test("la portada de los tours se anuncia en los tres idiomas", () => {
+  assert.equal(urls.filter((url) => /\/(es|en|pt)\/actividades\/tours$/.test(url)).length, 3);
 });
 
 test("cada entrada declara los tres hreflang mas x-default", () => {

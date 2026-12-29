@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { activities, activityPath, VENDIMIA_HUB } from "@/data/activities";
+import { activities, activityPath, CATEGORIES_WITH_LANDING, VENDIMIA_HUB } from "@/data/activities";
 import { WINE_CATEGORY } from "@/data/wines";
 import { SUSTENTABILIDAD_PATH } from "@/data/sustentabilidad";
 import { excludingOtherCategories } from "@/lib/afeleia/contract";
@@ -29,6 +29,7 @@ export const STATIC_PATHS = [
   "/vinos",
   "/tienda",
   "/actividades",
+  ...CATEGORIES_WITH_LANDING.map((categoria) => `/actividades/${categoria}`),
   "/historia",
   "/staff",
   SUSTENTABILIDAD_PATH,

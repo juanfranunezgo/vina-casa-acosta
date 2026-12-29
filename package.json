@@ -23,6 +23,7 @@
     "fotos:mimbre": "node scripts/optimize-mimbre.mjs",
     "fotos:yoga": "node scripts/optimize-yoga.mjs",
     "fotos:actividades": "node scripts/optimize-actividades.mjs",
+    "fotos:tours": "node scripts/optimize-tours.mjs",
     "fotos:medallas": "node scripts/optimize-medallas.mjs",
     "fotos:borrosas": "node scripts/fotos-borrosas.mjs"
   },

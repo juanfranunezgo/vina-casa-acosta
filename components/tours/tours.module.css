@@ -1,0 +1,1275 @@
+/* Las páginas de los tours: el mundo de los correos de la reserva (fondo casi negro, el dibujo de cada
+   etiqueta, la entrada con letra cobre) en la web. Va en un módulo y no en utilidades porque la entrada
+   y el dibujo se hacen con máscaras, unidades de contenedor y degradados que en clases no se leen. */
+
+.tour {
+  --escena: #15100e;
+  --gris: #6b6560;
+  --suave: #f5f4f2;
+  --aviso: #f8e3d5;
+  --lado: clamp(16px, 5vw, 72px);
+  --papel-a: #f3eee4;
+  --papel-m: #e6ded1;
+  --papel-b: #d2c8b9;
+  --tinta: #15100e;
+  --tinta-2: #5b534b;
+  --accion: #15100e;
+  color: #15100e;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.tour[data-tour="bera"] {
+  --papel-a: #f9ebe4;
+  --papel-m: #f0dbd1;
+  --papel-b: #dfc5ba;
+  --tinta: #1d1d42;
+  --tinta-2: #545070;
+  --accion: #1d1d42;
+}
+.tour[data-tour="carmenere"] {
+  --papel-a: #42202a;
+  --papel-m: #2c151a;
+  --papel-b: #1d1014;
+  --tinta: #f7efe6;
+  --tinta-2: #d3bdb4;
+  --accion: #3a1b22;
+}
+.tour :focus-visible {
+  outline: 3px solid #b06e4a;
+  outline-offset: 3px;
+}
+.titulo {
+  font-size: clamp(2.125rem, 4.4vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.subtitulo {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.nota {
+  color: var(--gris);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.nota a,
+.enlace {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Portada: la foto del tour oscurecida, el dibujo y todo al centro ── */
+
+.portada {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  height: clamp(660px, 100svh - 16px, 900px);
+  margin: 8px;
+  padding: clamp(96px, 11.5svh, 116px) 14px clamp(14px, 3.6vw, 48px);
+  overflow: hidden;
+  border-radius: 36px;
+  background: var(--escena);
+  color: #fff;
+  text-align: center;
+}
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.fondoFoto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--foco, 50% 50%);
+}
+.fondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 75% at 50% 52%, rgb(21 16 14 / 0.66), #0000 100%),
+    linear-gradient(rgb(21 16 14 / 0.78), rgb(21 16 14 / 0.52) 45%, rgb(21 16 14 / 0.72));
+}
+.portadaTexto {
+  position: relative;
+  z-index: 2;
+}
+/* La página de los tres tours no lleva dibujo: el texto queda al medio y la foto más baja. */
+.portadaBaja {
+  grid-template-rows: auto;
+  align-content: center;
+  height: clamp(400px, 60svh, 560px);
+}
+.portada h1 {
+  font-size: clamp(3.125rem, 7.4vw, 7rem);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.bajada {
+  max-width: 17em;
+  margin: 12px auto 0;
+  color: #f3ece5;
+  font-size: clamp(1.25rem, 1.7vw, 1.5625rem);
+  line-height: 1.28;
+  text-wrap: balance;
+}
+@media (min-width: 760px) {
+  .bajada {
+    max-width: 34em;
+  }
+}
+
+/* El dibujo ocupa el alto que queda entre el texto y la tira, y se mete un poco debajo de ella. */
+.dibujo {
+  position: relative;
+  grid-row: 2;
+  align-self: stretch;
+  justify-self: stretch;
+  margin: 14px 0 -28px;
+  overflow: clip;
+  container-type: size;
+  pointer-events: none;
+}
+.dibujo > * {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+.dibujo > img {
+  width: auto;
+  max-width: none;
+  height: 100cqh;
+}
+.tour[data-tour="bera"] .dibujo > img {
+  height: 124cqh;
+}
+.dibujo > .cruz {
+  width: min(100cqw, 93cqh);
+}
+/* El letrero, su queltehue y el poste, en proporción al ancho: por eso van con `aspect-ratio` y no con
+   relleno en %, que se mide contra el contenedor. */
+.cruz {
+  position: relative;
+  aspect-ratio: 1 / 1.07;
+}
+.letrero {
+  position: absolute;
+  top: 6%;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+}
+.ave {
+  position: absolute;
+  top: 0;
+  left: 39%;
+  z-index: 2;
+  width: 18%;
+  height: auto;
+}
+.poste {
+  position: absolute;
+  bottom: 0;
+  left: 46.5%;
+  z-index: 0;
+  width: 7%;
+  height: 42%;
+  background: linear-gradient(#6d6460, #3a3230 60%, #241d1a);
+}
+
+/* La tira: una entrada cortada, con lo que cuesta y el botón. */
+.tira {
+  --mella: 11px;
+  --corte: calc(100% - 92px);
+  position: relative;
+  z-index: 3;
+  width: min(100%, 560px);
+  border-radius: 26px;
+  background: linear-gradient(125deg, var(--papel-a), var(--papel-m) 55%, var(--papel-b));
+  color: var(--tinta);
+  text-align: left;
+  -webkit-mask:
+    radial-gradient(circle var(--mella) at 0 var(--corte), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle var(--mella) at 100% var(--corte), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--mella) at 0 var(--corte), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle var(--mella) at 100% var(--corte), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.tiraDatos {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: center;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2px 14px;
+  min-height: 78px;
+  padding: 14px 20px 12px;
+  color: var(--tinta-2);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.tiraDatos > * {
+  white-space: nowrap;
+}
+.tiraDatos > :nth-child(even) {
+  text-align: right;
+}
+.tiraSola {
+  display: block;
+}
+.tiraSola > :nth-child(n) {
+  display: block;
+  text-align: left;
+}
+.tiraDatos strong {
+  color: var(--tinta);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.tiraCorte {
+  display: grid;
+  align-content: center;
+  height: 92px;
+  margin: 0 14px;
+  border-top: 2px dotted color-mix(in srgb, var(--tinta) 38%, transparent);
+}
+@media (max-width: 350px) {
+  .tiraDatos {
+    padding-inline: 16px;
+    font-size: 0.9375rem;
+  }
+  .tiraDatos strong {
+    font-size: 1.75rem;
+  }
+}
+@media (min-width: 760px) {
+  .tira {
+    --corte: calc(100% - 252px);
+    display: grid;
+    grid-template-columns: 1fr 252px;
+    width: 590px;
+    -webkit-mask:
+      radial-gradient(circle var(--mella) at var(--corte) 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat,
+      radial-gradient(circle var(--mella) at var(--corte) 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--mella) at var(--corte) 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat,
+      radial-gradient(circle var(--mella) at var(--corte) 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat;
+  }
+  .tiraDatos {
+    padding: 20px 20px 20px 24px;
+  }
+  .tiraDatos strong {
+    font-size: 2.125rem;
+  }
+  .tiraCorte {
+    height: auto;
+    margin: 0;
+    padding: 20px;
+    border-top: 0;
+    border-left: 2px dotted color-mix(in srgb, var(--tinta) 38%, transparent);
+  }
+}
+
+/* ── Secciones ── */
+
+.migas {
+  padding: 22px var(--lado) 0;
+}
+.seccion {
+  padding: clamp(56px, 7.5vw, 112px) var(--lado) 0;
+}
+/* Los títulos van al centro en toda la página (Juan Francisco, 2026-12-29). */
+.cabecera {
+  margin-bottom: clamp(28px, 3.4vw, 48px);
+  text-align: center;
+}
+.cabecera p {
+  max-width: 30em;
+  margin: 14px auto 0;
+  color: var(--gris);
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.tituloSolo {
+  margin-bottom: clamp(24px, 3vw, 44px);
+  text-align: center;
+}
+
+/* El recorrido: cada parada con su ícono, al centro. En escritorio los une la perforación de la entrada. */
+.pasos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 12px;
+}
+.paso {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  text-align: center;
+}
+.paso:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.pasoFoto {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin: 14px 0 16px;
+  aspect-ratio: 1;
+  border-radius: 24px;
+  background: var(--suave);
+}
+.paso:last-child:nth-child(odd) .pasoFoto {
+  aspect-ratio: 16 / 9;
+}
+.pasoFoto img {
+  object-fit: cover;
+}
+.paso p {
+  max-width: 19em;
+  margin-top: 6px;
+  color: var(--gris);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+@media (min-width: 761px) {
+  .pasos {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0 16px;
+  }
+  .paso + .paso::before {
+    content: "";
+    position: absolute;
+    top: 21px;
+    right: calc(50% + 34px);
+    width: calc(100% + 16px - 68px);
+    border-top: 2px dotted #cbb9b3;
+  }
+  .paso:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .pasoFoto,
+  .paso:last-child:nth-child(odd) .pasoFoto {
+    margin: 18px 0;
+    aspect-ratio: 4 / 5;
+    border-radius: 28px;
+  }
+}
+
+/* Los vinos, sobre el papel de la entrada. */
+.vinos {
+  display: grid;
+  gap: 32px 56px;
+  align-items: end;
+  margin: clamp(56px, 7.5vw, 112px) 8px 0;
+  padding: clamp(36px, 5vw, 72px) calc(var(--lado) - 8px) 0;
+  overflow: hidden;
+  border-radius: 36px;
+  background: linear-gradient(125deg, var(--papel-a), var(--papel-m) 55%, var(--papel-b));
+  color: var(--tinta);
+}
+.vinosTexto {
+  text-align: center;
+}
+.vinosTexto p {
+  max-width: 34em;
+  margin: 18px auto 0;
+  color: var(--tinta-2);
+  font-size: 1.25rem;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.botellas {
+  --alto: min(420px, calc((100vw - 64px) / var(--cuantas) * 3.55));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+.botella {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.botella span {
+  display: grid;
+  order: -1;
+  align-content: end;
+  width: min-content;
+  min-width: 100%;
+  min-height: 2.5em;
+  margin-bottom: 14px;
+  color: var(--tinta-2);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+/* La base queda bajo el borde del bloque: las botellas salen de él. */
+.botella img {
+  width: auto;
+  max-width: none;
+  height: var(--alto);
+  margin-bottom: -26px;
+  filter: drop-shadow(0 14px 10px rgb(27 28 28 / 0.22));
+}
+@media (min-width: 901px) {
+  .botellas {
+    --alto: 440px;
+    gap: clamp(8px, 2.4vw, 40px);
+  }
+  .botella span {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ── La reserva ── */
+
+.reserva {
+  position: relative;
+  display: grid;
+  gap: 40px clamp(32px, 5vw, 88px);
+  align-items: start;
+  margin: clamp(56px, 7.5vw, 112px) 8px 0;
+  padding: 36px 8px 8px;
+  scroll-margin-top: 88px;
+  border-radius: 36px;
+  background: var(--escena);
+  color: #fff;
+}
+.reservaLado {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+}
+.reservaCabecera {
+  padding: 0 12px;
+  text-align: center;
+}
+.reservaCabecera p {
+  max-width: 24em;
+  margin: 14px auto 0;
+  color: #eae2db;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+@media (min-width: 761px) {
+  .reserva {
+    padding: clamp(40px, 5vw, 80px) calc(var(--lado) - 8px);
+  }
+}
+@media (min-width: 1001px) {
+  .reserva {
+    grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr);
+  }
+  .sinAgenda {
+    align-items: center;
+  }
+  .reservaLado {
+    position: sticky;
+    top: 120px;
+    gap: 36px;
+  }
+  .sinAgenda .reservaLado {
+    position: static;
+  }
+  .reservaCabecera {
+    padding: 0;
+  }
+  .reservaCabecera p {
+    font-size: 1.25rem;
+  }
+}
+
+/* La entrada que se escribe sola. */
+.entrada {
+  width: 264px;
+  max-width: 100%;
+  rotate: -4deg;
+  filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.5));
+  transition: rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.entradaLista {
+  rotate: -1.5deg;
+}
+.papel {
+  --corte: calc(100% - 104px);
+  padding: 22px 22px 0;
+  border-radius: 28px;
+  background: linear-gradient(125deg, var(--papel-a), var(--papel-m) 55%, var(--papel-b));
+  color: var(--tinta);
+  font-family: var(--font-bodoni), Didot, serif;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: center;
+  -webkit-mask:
+    radial-gradient(circle 12px at 0 var(--corte), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--corte), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 12px at 0 var(--corte), #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle 12px at 100% var(--corte), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+/* A media luz mientras falta el día o la hora, como en el correo de «falta la transferencia». */
+.grabado {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  opacity: 0.4;
+  transition: opacity 0.7s;
+}
+.entradaLista .grabado {
+  opacity: 1;
+}
+.grabado > img {
+  width: auto;
+  height: 160px;
+}
+.grabado .cruz {
+  width: 150px;
+}
+/* La letra cobre va en SVG: con `background-clip: text`, Chrome la borra al girar la entrada. */
+.cobre {
+  display: block;
+  overflow: visible;
+  font-family: var(--font-pinyon), cursive;
+}
+.cobre text {
+  fill: url(#cobre-tour);
+}
+.cobreNombre {
+  width: calc(100% + 32px);
+  height: auto;
+  margin: 4px -16px 0;
+}
+.quien {
+  overflow: hidden;
+  min-height: 26px;
+  font-size: 1.125rem;
+  line-height: 26px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.talon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 104px;
+  margin-top: 14px;
+  border-top: 2px dotted color-mix(in srgb, var(--tinta) 45%, transparent);
+  font-size: 1.125rem;
+  line-height: 22px;
+  text-align: left;
+}
+.talonDia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.talonDia .cobre {
+  width: auto;
+  height: 62px;
+}
+.talonHora {
+  text-align: right;
+}
+.vacio {
+  max-width: 6.5em;
+  opacity: 0.62;
+}
+@keyframes escribir {
+  from {
+    translate: 0 6px;
+    opacity: 0;
+  }
+}
+.escrito {
+  animation: escribir 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (min-width: 761px) {
+  .entrada {
+    width: 336px;
+  }
+  .grabado,
+  .grabado > img {
+    height: 210px;
+  }
+  .grabado .cruz {
+    width: 196px;
+  }
+  .talonDia .cobre {
+    height: 72px;
+  }
+}
+
+/* La hoja con los pasos. */
+.hoja {
+  position: relative;
+  z-index: 1;
+  padding: 20px 14px 18px;
+  border-radius: 28px;
+  background: #fff;
+  color: #15100e;
+}
+.hojaWhatsApp {
+  padding: 28px 20px 22px;
+}
+.hojaWhatsApp h3 {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.hojaWhatsApp p {
+  max-width: 30em;
+  margin: 12px 0 26px;
+  color: var(--gris);
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+.etapa {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 0 12px;
+  padding-bottom: 32px;
+}
+.etapaNumero {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--suave);
+  color: #6f6861;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+.etapaHecha .etapaNumero,
+.etapaActual .etapaNumero {
+  background: var(--accion);
+  color: #fff;
+}
+.etapaTitulo {
+  padding: 8px 0 16px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.03em;
+}
+.etapaCuerpo {
+  grid-column: 1 / -1;
+}
+@media (min-width: 761px) {
+  .hoja {
+    padding: clamp(20px, 2.6vw, 36px);
+    border-radius: 32px;
+  }
+  .etapa {
+    gap: 0 20px;
+    padding-bottom: 36px;
+  }
+  .etapaTitulo {
+    padding-bottom: 14px;
+  }
+  .etapaCuerpo {
+    grid-column: 2;
+  }
+  /* La barra se pinta por tramos, uno por etapa: el hecho entero, el actual hasta su número. */
+  .etapa::before,
+  .etapa::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 44px;
+  }
+  .etapa::before {
+    bottom: 0;
+    background: var(--suave);
+  }
+  .etapa::after {
+    height: 0;
+    background: var(--accion);
+    transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .etapa:first-child::before,
+  .etapa:first-child::after {
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+  }
+  .etapa:last-child {
+    padding-bottom: 0;
+  }
+  .etapa:last-child::before,
+  .etapa:last-child.etapaHecha::after,
+  .etapaActual::after {
+    border-bottom-right-radius: 22px;
+    border-bottom-left-radius: 22px;
+  }
+  .etapaActual::after {
+    height: 44px;
+  }
+  .etapaHecha::after {
+    height: 100%;
+  }
+  .etapa .etapaNumero {
+    background: none;
+  }
+}
+
+.contador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 72px;
+  padding: 10px 10px 10px 22px;
+  border-radius: 28px;
+  background: var(--suave);
+}
+.contador + .contador {
+  margin-top: 8px;
+}
+.contador strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.contador small {
+  display: block;
+  color: var(--gris);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.contadorBotones {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.contador output {
+  width: 40px;
+  font-size: 1.375rem;
+  font-weight: 600;
+  text-align: center;
+}
+.redondo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+.redondo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mes {
+  padding: 10px 6px 12px;
+  border-radius: 28px;
+  background: var(--suave);
+}
+.mesCabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding-inline: 4px;
+  font-weight: 600;
+}
+.mesCabecera .redondo {
+  width: 44px;
+  height: 44px;
+}
+.dias {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  text-align: center;
+}
+.dias th {
+  height: 28px;
+  color: var(--gris);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.dias td {
+  padding: 0;
+}
+.dia {
+  width: 100%;
+  max-width: 46px;
+  height: 44px;
+  border-radius: 22px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dia:hover:not(:disabled) {
+  background: #fff;
+}
+.dia:disabled {
+  color: #8d857e;
+  font-weight: 400;
+  cursor: default;
+}
+.dia[aria-pressed="true"],
+.dia[aria-pressed="true"]:hover {
+  background: var(--accion);
+  color: #fff;
+}
+@media (min-width: 761px) {
+  .mes {
+    padding: 14px 14px 16px;
+  }
+}
+
+.horas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  align-content: start;
+  gap: 8px;
+  min-height: 64px;
+}
+.hora {
+  position: relative;
+  cursor: pointer;
+}
+.hora input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.hora span {
+  display: grid;
+  align-content: center;
+  place-items: center;
+  height: 64px;
+  border-radius: 32px;
+  background: var(--suave);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.hora small {
+  color: var(--gris);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.hora input:checked + span {
+  background: var(--accion);
+  color: #fff;
+}
+.hora input:checked + span small {
+  color: #e6dcd4;
+}
+.hora input:focus-visible + span {
+  outline: 3px solid #b06e4a;
+  outline-offset: 3px;
+}
+.hueso {
+  height: 64px;
+  border-radius: 32px;
+  background: var(--suave);
+  animation: latir 1s infinite alternate;
+}
+@keyframes latir {
+  to {
+    opacity: 0.5;
+  }
+}
+.ancho {
+  grid-column: 1 / -1;
+}
+.avisoCaja {
+  padding: 14px 20px;
+  border-radius: 24px;
+  background: var(--aviso);
+  color: #15100e;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.error {
+  margin: 6px 0 0 4px;
+  color: #9a2b12;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.campos {
+  display: grid;
+  gap: 14px 12px;
+}
+.campos label {
+  display: block;
+  margin: 0 0 6px 4px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.campos input,
+.campos textarea {
+  width: 100%;
+  height: 56px;
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--suave);
+  font-size: 1.125rem;
+}
+.campos textarea {
+  height: 88px;
+  padding-block: 14px;
+  resize: vertical;
+}
+.campos input:focus,
+.campos textarea:focus {
+  border-color: var(--accion);
+  outline: 0;
+  background: #fff;
+}
+.campos [aria-invalid="true"] {
+  border-color: #9a2b12;
+}
+.campos .nota {
+  margin: 6px 0 0 4px;
+  font-size: 0.9375rem;
+}
+.total {
+  display: grid;
+  gap: 18px 24px;
+  align-items: center;
+  margin-top: 28px;
+  padding: 24px 4px 0;
+  border-top: 2px dotted #cfc8c0;
+}
+.monto {
+  display: block;
+  margin: 4px 0 8px;
+  font-size: 2.875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.respaldo {
+  display: grid;
+  gap: 14px;
+}
+.respaldo strong {
+  display: block;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.legal {
+  display: grid;
+  gap: 8px;
+  color: var(--gris);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+@media (min-width: 761px) {
+  .campos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .total {
+    grid-template-columns: 1fr auto;
+    padding-inline: 0;
+  }
+  .legal,
+  .respaldo {
+    grid-column: 1 / -1;
+  }
+  .respaldo {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+
+/* ── Fichas, fotos y los otros tours ── */
+
+.fichas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ficha {
+  display: flex;
+  flex-direction: column;
+  min-height: 200px;
+  padding: 22px 18px 24px;
+  border-radius: 32px;
+  background: var(--suave);
+}
+.fichaIconos {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: auto;
+  padding-bottom: 28px;
+}
+.ficha p {
+  margin-top: 4px;
+  color: var(--gris);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+/* En escritorio, filas parejas que llenan el ancho (`filasDeGaleria`). En celular las filas se disuelven y
+   cada foto se acomoda según su proporción, de a una o de a dos. */
+.galeria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fila {
+  display: contents;
+}
+.fotoGaleria {
+  position: relative;
+  flex: calc(var(--proporcion) * 10) 1 calc(var(--proporcion) * 150px);
+  overflow: hidden;
+  max-height: 290px;
+  aspect-ratio: var(--proporcion);
+  border-radius: 24px;
+  background: var(--suave);
+}
+.galeria img {
+  object-fit: cover;
+}
+@media (min-width: 761px) {
+  .galeria {
+    flex-flow: column nowrap;
+    gap: 12px;
+  }
+  .fila {
+    display: flex;
+    gap: 12px;
+  }
+  .fotoGaleria {
+    flex: var(--proporcion) 1 0;
+    max-height: none;
+    border-radius: 32px;
+  }
+}
+.carteles {
+  display: grid;
+  gap: 12px;
+}
+.cartel {
+  --alto: 540px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: var(--alto);
+  padding: 30px 20px 20px;
+  overflow: hidden;
+  border-radius: 36px;
+  background: var(--escena);
+  color: #fff;
+  text-align: center;
+}
+.cartelNombre {
+  font-size: clamp(2.125rem, 3.4vw, 3.125rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.cartel p {
+  max-width: 21em;
+  margin: 12px auto 0;
+  color: #eae2db;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.cartelPie {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #f3ece5;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.cartelPie .cartelBoton {
+  flex: none;
+  height: 52px;
+  padding-inline: 22px;
+  font-size: 1rem;
+}
+.cartelPrecio {
+  display: block;
+  white-space: nowrap;
+}
+.cartel .dibujo {
+  margin: 16px 0 12px;
+}
+/* El ñandú sigue por detrás del pie: es más alto que su cartel. */
+.cartel[data-dibujo="bera"] .dibujo {
+  margin-bottom: -76px;
+}
+.cartel[data-dibujo="bera"] .dibujo > img {
+  height: 118cqh;
+}
+.dudas {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  margin: clamp(56px, 7.5vw, 112px) 8px 8px;
+  padding: clamp(40px, 5vw, 72px) 20px;
+  border-radius: 36px;
+  background: var(--suave);
+  text-align: center;
+}
+.dudas p {
+  margin-top: 8px;
+  color: var(--gris);
+  font-size: 1.25rem;
+}
+@media (min-width: 761px) {
+  .dudas {
+    grid-template-columns: 1fr auto;
+    padding-inline: var(--lado);
+    text-align: left;
+  }
+  .ficha {
+    padding: 22px 22px 24px;
+  }
+  .cartel {
+    padding: 32px;
+  }
+  .carteles {
+    grid-template-columns: repeat(var(--cuantos), minmax(0, 1fr));
+  }
+}
+@media (min-width: 1001px) {
+  .fichas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* En la página de los tres, los carteles son la página: más altos y sin aire entre ellos. */
+.cartelesPortada {
+  gap: 8px;
+}
+@media (min-width: 761px) {
+  .cartelesPortada .cartel {
+    --alto: clamp(540px, 74svh, 720px);
+  }
+}
+
+/* La barra que acompaña en celular. */
+.barra {
+  position: fixed;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: 8px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 7px 7px 24px;
+  border-radius: 34px;
+  background: var(--escena);
+  box-shadow: 0 12px 30px rgb(27 28 28 / 0.28);
+  color: #fff;
+  transition:
+    translate 0.35s,
+    opacity 0.35s,
+    visibility 0.35s;
+}
+.barra strong {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.barra small {
+  display: block;
+  color: #eae2db;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.barraOculta {
+  visibility: hidden;
+  translate: 0 120%;
+  opacity: 0;
+}
+@media (min-width: 768px) {
+  .barra {
+    display: none;
+  }
+}
+
+/* La luz sube sobre el dibujo al abrir, y el queltehue se posa en el letrero. */
+@keyframes encender {
+  from {
+    opacity: 0.12;
+  }
+}
+@keyframes posarse {
+  from {
+    translate: 120% -160%;
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portada .dibujo {
+    animation: encender 1.4s ease-out;
+  }
+  .portada .ave {
+    animation: posarse 1.1s 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour *,
+  .tour *::before,
+  .tour *::after,
+  .barra {
+    animation: none;
+    transition: none;
+  }
+}

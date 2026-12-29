@@ -17,6 +17,7 @@ import {
   categoryDoors,
   VENDIMIA_HUB,
 } from "@/data/activities";
+import { conPrecioDeAgenda, leerAgendaServidor } from "@/lib/agendaServidor";
 import { fotoBorrosa } from "@/lib/fotoBorrosa";
 import { CONTACT_WHATSAPP_URL, CONTACT_PHONE_DISPLAY, INSTAGRAM_URL } from "@/lib/contact";
 import { alternatesFor } from "@/lib/alternates";
@@ -45,6 +46,9 @@ const heroSources = {
     .map((w) => `/images/actividades/hero-grupal-movil-${w}.webp ${w}w`)
     .join(", "),
 };
+
+// Por el precio de los tours: ver `lib/agendaServidor.ts`.
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -90,12 +94,16 @@ export default async function ActividadesPage({
   const tVendimia = await getTranslations("activities.vendimia");
   const tMeta = await getTranslations("metadata.actividades");
 
+  // El precio de los tours lo publica la agenda de Afeleia; sin agenda, la tarjeta sale sin cifra.
+  const agenda = await leerAgendaServidor();
+  const toursConPrecio = tours.map((tour) => conPrecioDeAgenda(tour, agenda));
+
   // Solo los tours: son los que tienen ficha propia y precio a la vista. Las
   // `experiences` no tienen página de detalle ni precio publicado acá.
   const jsonLd = buildActividadesJsonLd(
     locale,
     { name: tMeta("title"), description: tMeta("description") },
-    tours.map((tour) => ({
+    toursConPrecio.map((tour) => ({
       slug: tour.slug,
       name: tTour(`${tour.slug}.name`),
       description: tTour(`${tour.slug}.description`),
@@ -228,7 +236,7 @@ export default async function ActividadesPage({
           </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-12">
-            {tours.map((tour, idx) => {
+            {toursConPrecio.map((tour, idx) => {
               const highlights = tTour.raw(`${tour.slug}.highlights`) as string[];
               return (
                 <Reveal key={tour.slug} delay={idx * 100}>

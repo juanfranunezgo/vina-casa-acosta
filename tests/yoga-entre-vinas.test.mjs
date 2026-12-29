@@ -296,12 +296,12 @@ test("el JSON-LD del yoga declara el precio sin IVA", () => {
 });
 
 test("un precio que no declara su IVA no afirma nada sobre el IVA", () => {
-  const ombu = activities.find((activity) => activity.slug === "ombu");
+  const pizzas = activities.find((activity) => activity.slug === "pizzas");
   const graph = buildActivityJsonLd(
     "es",
-    ombu,
-    { name: "Ombú", description: "Bajada", image: ombu.image },
-    { home: "Inicio", activities: "Actividades", category: "Tours" },
+    pizzas,
+    { name: "Pizzas", description: "Bajada", image: pizzas.image },
+    { home: "Inicio", activities: "Actividades", category: "Talleres" },
   );
   const product = graph["@graph"].find((node) => node["@type"] === "Product");
   assert.equal(product.offers.priceSpecification, undefined);

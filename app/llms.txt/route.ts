@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { getCatalog } from "@/lib/afeleia/catalog";
 import { activities, activityPath, VENDIMIA_HUB } from "@/data/activities";
+import { conPrecioDeAgenda, leerAgendaServidor } from "@/lib/agendaServidor";
 import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, INSTAGRAM_URL } from "@/lib/contact";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -62,7 +63,12 @@ export async function GET() {
     namespace: "activities.items",
   });
 
-  const experiencias = activities.map((actividad) =>
+  // Los tours traen el precio de la agenda de Afeleia; las demás, el de `data/activities.ts`.
+  const agenda = await leerAgendaServidor();
+  const conPrecio = activities.map((actividad) =>
+    actividad.category === "tours" ? conPrecioDeAgenda(actividad, agenda) : actividad,
+  );
+  const experiencias = conPrecio.map((actividad) =>
     entrada(
       tActividad(`${actividad.slug}.name`),
       `${es}${activityPath(actividad)}`,
@@ -102,6 +108,7 @@ ${entrada("Inicio", es, "presentación de la viña")}
 ${entrada("Nuestros vinos", `${es}/vinos`, "colección completa por línea")}
 ${entrada("Tienda", `${es}/tienda`, "catálogo con precios y armado de pedido")}
 ${entrada("Actividades", `${es}/actividades`, "tours, talleres y experiencias")}
+${entrada("Tours", `${es}/actividades/tours`, "los tres recorridos por la viña, con reserva de día y hora")}
 ${entrada("Historia", `${es}/historia`, "tres generaciones de la familia Acosta")}
 ${entrada("Equipo", `${es}/staff`, "quiénes trabajan en la viña")}
 ${entrada("Sustentabilidad", `${es}/sustentabilidad`, "reciclaje comunitario de vidrio, certificados de entrega y plantación de árboles nativos")}

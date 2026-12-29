@@ -27,6 +27,10 @@
       "title": "Tours, workshops and harvest at the winery",
       "description": "Guided vineyard tours, cooking workshops, harvest days and private events in San Vicente de Tagua Tagua, under two hours from Santiago."
     },
+    "tours": {
+      "title": "Winery tours: Ombú, Berá and Carménère",
+      "description": "Three tours of the vineyard, cellar and barrel room at Viña Casa Acosta, with a guided tasting, in San Vicente de Tagua Tagua, Chile. Choose your day and time."
+    },
     "contacto": {
       "title": "How to get here and book your visit",
       "description": "Find us at Fundo El Llano, San Vicente de Tagua Tagua. Book a visit, request a quote for an event or ask about our wines."
@@ -533,9 +537,6 @@
       "whatIncludes": "What's included?",
       "programTitle": "The day, step by step",
       "duringExperience": "During the experience you'll enjoy:",
-      "ticketsNote": "Each item is a ticket you redeem on the day of your visit.",
-      "tastingLabel": "Tasting",
-      "pairingLabel": "Pairing",
       "atCloseLabel": "At the close",
       "priceLabel": "Price",
       "priceOnRequest": "Price on request",
@@ -954,6 +955,135 @@
         }
       }
     },
+    "tours": {
+      "porPersona": "per person",
+      "duracion": "{horas, plural, one {# hour} other {# hours}}{minutos, select, 0 {} 30 { and a half} other { {minutos} minutes}}",
+      "desdePersonas": "From {minimo, plural, one {# person} other {# people}}",
+      "porWhatsapp": "Bookings by WhatsApp",
+      "elegir": "Choose day and time",
+      "elegirHora": "Choose a time",
+      "reservar": "Book",
+      "verTour": "See the tour",
+      "recorridoTitulo": "What the tour is like",
+      "antesTitulo": "Before you come",
+      "antes": {
+        "llegar": {
+          "titulo": "Getting here",
+          "texto": "Fundo El Llano, lote 6, San Vicente de Tagua Tagua"
+        },
+        "grupo": {
+          "titulo": "One group at a time",
+          "texto": "We won't put you together with other people."
+        },
+        "cata": {
+          "titulo": "The tasting is for adults",
+          "texto": "Under-18s cannot taste. Chilean Law No. 19,925."
+        },
+        "entrada": {
+          "titulo": "Your ticket comes by email",
+          "texto": "As soon as your payment is confirmed."
+        }
+      },
+      "otrosTitulo": "The other two tours",
+      "dudas": {
+        "titulo": "Still have a question?",
+        "texto": "Write to us and we'll sort it out together.",
+        "boton": "Message us on WhatsApp",
+        "mensaje": "Hi, I have a question about the tours."
+      },
+      "portada": {
+        "titulo": "Three tours of the winery",
+        "bajada": "All three go through the vineyard and the cellar. What changes is how long they last and which wines you taste."
+      },
+      "reserva": {
+        "titulo": "Book your time",
+        "bajada": "We host one group at a time, so that time is yours alone.",
+        "personasTitulo": "How many are coming?",
+        "personas": "People",
+        "adultos": "Adults",
+        "menores": "Under 18",
+        "cadaUna": "{precio} each",
+        "cadaUno": "{precio} each",
+        "sinCosto": "Free",
+        "rango": "From {minimo, plural, one {# person} other {# people}} up to {maximo}.",
+        "rangoConMenores": "From {minimo, plural, one {# person} other {# people}} up to {maximo}, including under-18s.",
+        "quitar": "Remove one from {quien}",
+        "agregar": "Add one to {quien}",
+        "diaTitulo": "Which day?",
+        "mesAnterior": "Previous month",
+        "mesSiguiente": "Next month",
+        "antes": "Need it sooner? <enlace>Message us on WhatsApp</enlace>.",
+        "antesMensaje": "Hi, I'd like to book the {tour} at short notice.",
+        "horaTitulo": "What time?",
+        "eligeDia": "Choose the day first.",
+        "hasta": "until {hora}",
+        "buscandoHoras": "Looking for free times…",
+        "horasListas": "{cuantas, plural, one {# time left} other {# times left}} on {dia}.",
+        "sinHoras": "There are no times left on {dia}. Try another day.",
+        "horasFalla": "We couldn't load the times for that day.",
+        "reintentar": "Try again",
+        "contactoTitulo": "Who is it for?",
+        "nombre": "Name",
+        "correo": "Email",
+        "correoAyuda": "We'll send your ticket there.",
+        "telefono": "Phone",
+        "mensaje": "Anything we should know? (optional)",
+        "cuantos": "{cuantos, plural, one {# person} other {# people}}",
+        "cuantosConMenores": "{adultos, plural, one {# adult} other {# adults}} and {menores, plural, one {# under 18} other {# under 18}}",
+        "faltaDia": "You still need to choose the day and time.",
+        "faltaHora": "{dia}. You still need to choose the time.",
+        "cuando": "{dia}, {hora} to {termino}.",
+        "cuandoParte": "{dia}, at {hora}.",
+        "continuar": "Continue to payment",
+        "abriendo": "Opening payment…",
+        "nota": "On the next step you check the total and pay. Your time is held once you press Pay. The payment page is in Spanish.",
+        "condiciones": "Tour conditions (in Spanish)",
+        "terminos": "General terms (in Spanish)",
+        "privacidad": "Privacy policy (in Spanish)",
+        "errores": {
+          "personas": "Check how many are coming.",
+          "fecha": "Choose the day of your visit.",
+          "hora": "Choose a time.",
+          "nombre": {
+            "requerido": "Enter the name for the booking.",
+            "enlace": "The name can't contain a link.",
+            "muy_largo": "That name is too long.",
+            "formato": "Check the name: it's missing a letter or has a character we can't use."
+          },
+          "email": {
+            "requerido": "Enter your email: we'll send your ticket there.",
+            "formato": "Check the email: it doesn't look complete."
+          },
+          "telefono": {
+            "requerido": "Enter a contact phone number.",
+            "formato": "Check the phone number: it needs at least 8 digits."
+          },
+          "mensaje": {
+            "muy_largo": "The message can have up to {max} characters.",
+            "formato": "The message has a character we can't use."
+          }
+        },
+        "horaTomada": "Someone else just took {hora}. Choose another time: your details are still here.",
+        "cambio": "The tour changed while you were booking. Check your choices and continue again: your details are still here.",
+        "respaldo": {
+          "titulo": "We couldn't open the payment page",
+          "texto": "Send us this same request on WhatsApp and we'll confirm your time.",
+          "boton": "Book on WhatsApp",
+          "mensaje": "Hi, I'd like to book the {servicio}.\nDay: {fecha}\nTime: {hora}\nPeople: {personas}"
+        },
+        "sinAgenda": {
+          "titulo": "Write to us and we'll arrange it",
+          "texto": "Tell us which day you'd like to come and how many you are. We'll reply to confirm the time.",
+          "boton": "Message us on WhatsApp",
+          "mensaje": "Hi, I'd like to book the {tour}.\nDay and time: \nPeople: "
+        },
+        "entrada": {
+          "nombre": "Your name",
+          "dia": "The day you choose",
+          "hora": "Your time"
+        }
+      }
+    },
     "items": {
       "pizzas": {
         "name": "Pizza Workshop",
@@ -1066,22 +1196,7 @@
           "Pairing board"
         ],
         "tagline": "An introduction to the world of wine at Casa Acosta",
-        "intro": "Ideal for those who want to get to know our winery from its roots, walking our Carménère vineyards, cellar and barrel room, alongside a guided tasting.",
         "duration": "2 hours",
-        "groupFrom": "Groups from 2 people",
-        "reservationNote": "Ideally 1 day ahead or subject to availability",
-        "includes": [
-          "Welcome at the Varieties Garden with a welcome glass of Berá Rosé Carménère.",
-          "Walk among the vineyards (optional).",
-          "Tour of the cellar, winemaking room and barrel room, with a full explanation of the wine's production process, from vine to glass.",
-          "Wine tasting."
-        ],
-        "includesHighlight": "Pairing board",
-        "wines": [
-          "Tasting of 3 wines from the Ombú and/or Lajau lines."
-        ],
-        "pairing": "Pairing board included.",
-        "closing": "You'll be able to purchase our wines directly at the cellar.",
         "photos": {
           "hero": "Four glasses of red wine in front of Viña Casa Acosta bottles, at the Ombú Tour tasting, in San Vicente de Tagua Tagua",
           "barricas": "The host presents the wines to a group seated before their glasses, in the barrel room",
@@ -1091,6 +1206,40 @@
           "mesa": "A long table set for the tasting, with glasses in a row, boards of bites and hydrangeas",
           "taponadora": "A visitor corks a bottle with a hand corker while the group looks on",
           "bodega": "The host holds a bottle in the cellar, among Viña Casa Acosta signs"
+        },
+        "tour": {
+          "bajada": "The vines, the cellar and three wines with a board to match.",
+          "corto": "The vineyard, the cellar and three wines with a board.",
+          "recorrido": "From the welcome glass to the table. Every stop is included in the price.",
+          "pasos": [
+            {
+              "titulo": "Welcome glass",
+              "texto": "Berá Rosé in the Garden of Varieties."
+            },
+            {
+              "titulo": "A walk among the vines",
+              "texto": "To get to know the Carménère vineyard. It’s optional."
+            },
+            {
+              "titulo": "The cellar and the barrels",
+              "texto": "How wine is made, from vine to glass, in the place where it's made."
+            },
+            {
+              "titulo": "Three-wine tasting",
+              "texto": "From the Ombú and Lajau lines, guided glass by glass."
+            },
+            {
+              "titulo": "Pairing board",
+              "texto": "To go with the wines, at the long table."
+            }
+          ],
+          "vinosTitulo": "Three wines and a welcome glass",
+          "vinos": "You start with Berá Rosé. Then come three wines from the Ombú and Lajau lines. If you like one, you can buy it right there in the cellar.",
+          "botellas": [
+            "Berá Rosé",
+            "Ombú line",
+            "Lajau line"
+          ]
         }
       },
       "bera": {
@@ -1106,24 +1255,7 @@
           "Pairing board"
         ],
         "tagline": "A deeper experience, with wine straight from the barrel",
-        "intro": "A deeper, more technical experience, ideal for those who want to explore different expressions of Carménère, from the barrel to our most complex lines.",
         "duration": "2 hours 30 minutes",
-        "groupFrom": "Groups from 2 people",
-        "reservationNote": "Ideally 1 day ahead or subject to availability",
-        "includes": [
-          "Welcome at the Varieties Garden with a welcome glass of Berá Rosé Carménère.",
-          "Walk among the vineyards (optional).",
-          "Tour of the cellar, winemaking room and barrel room, with a full explanation of the wine's production process, from vine to glass.",
-          "Tasting straight from the barrel, to experience the wine during its aging stage.",
-          "Wine tasting."
-        ],
-        "includesHighlight": "Pairing board",
-        "wines": [
-          "2 wines from the Lajau and/or Ombú lines.",
-          "1 Gran Reserva «Estación Francia» wine."
-        ],
-        "pairing": "Pairing board included.",
-        "closing": "Our wines will be available for sale at the cellar itself.",
         "photos": {
           "hero": "A group walks with glasses of rosé along a path under flowering trees, with the host, on the Berá Tour at Viña Casa Acosta, in San Vicente de Tagua Tagua",
           "barrica": "Two young visitors draw wine from the barrel with a glass pipette and pour it into a glass",
@@ -1131,6 +1263,40 @@
           "mesa": "Glasses lined up and a board of bites on the tasting table, in the light from the window",
           "vinedo": "The host points out the vineyard, glass of rosé in hand",
           "pipeta": "A visitor draws wine from the barrel with a pipette and pours it into a glass"
+        },
+        "tour": {
+          "corto": "Adds wine straight from the barrel and a Gran Reserva.",
+          "recorrido": "From the welcome glass to the table, with a stop to taste the wine from its barrel. Everything is included in the price.",
+          "pasos": [
+            {
+              "titulo": "Welcome glass",
+              "texto": "Berá Rosé in the Garden of Varieties."
+            },
+            {
+              "titulo": "A walk among the vines",
+              "texto": "To get to know the Carménère vineyard. It’s optional."
+            },
+            {
+              "titulo": "The cellar and the barrels",
+              "texto": "How wine is made, from vine to glass, in the place where it's made."
+            },
+            {
+              "titulo": "Wine straight from the barrel",
+              "texto": "Drawn with a pipette and tasted on the spot, while it's still ageing."
+            },
+            {
+              "titulo": "Three-wine tasting with a board",
+              "texto": "Two from the Lajau and Ombú lines, and the Estación Francia Gran Reserva."
+            }
+          ],
+          "vinosTitulo": "Three wines, and one still in the barrel",
+          "vinos": "You start with Berá Rosé and taste the wine as it ages. At the table there are two wines from Lajau and Ombú and the Estación Francia Gran Reserva. You can buy any of them in the cellar.",
+          "botellas": [
+            "Berá Rosé",
+            "Ombú line",
+            "Lajau line",
+            "Estación Francia"
+          ]
         }
       },
       "carmenere": {
@@ -1147,27 +1313,7 @@
           "Focus on ampelography"
         ],
         "tagline": "Go deep into our signature varietal",
-        "intro": "A tour focused on the history and characteristics of Carménère, exploring in depth its origin, morphology (ampelography) and expression across different wine lines.",
         "duration": "3 hours",
-        "groupFrom": "Groups from 4 people",
-        "reservationNote": "Ideally 1 day ahead or subject to availability",
-        "includes": [
-          "Welcome at the Varieties Garden with a welcome glass of Berá Rosé Carménère.",
-          "Vineyard walk focused on ampelography: a technical explanation of the Carménère variety and its history at Casa Acosta.",
-          "Tour of the cellar, winemaking room and barrel room, with a full explanation of the wine's production process, from vine to glass.",
-          "Tasting straight from the barrel, to get to know the wine during its aging stage.",
-          "Wine tasting."
-        ],
-        "includesHighlight": "Pairing board",
-        "wines": [
-          "Carménère Reserva, Ombú line.",
-          "Carménère blend, Lajau line.",
-          "Gran Reserva «Estación Francia».",
-          "Guidaí sparkling wine.",
-          "Yaráy Guá Late Harvest Carménère."
-        ],
-        "pairing": "Pairing board included.",
-        "closing": "You'll have the option to purchase our wines directly at the cellar.",
         "photos": {
           "hero": "The host talks with a group of visitors holding glasses of rosé outside the winery, on the Carménère Tour at Viña Casa Acosta, in San Vicente de Tagua Tagua",
           "granReserva": "A bottle of Estación Francia Gran Reserva Carménère 2017 beside two glasses of red wine",
@@ -1180,6 +1326,43 @@
           "cata": "The host noses a glass of red wine among the barrels",
           "botella": "Hands hold a bottle of wine in front of the cellar's barrels",
           "barricaPipeta": "A young visitor draws wine from the barrel with a glass pipette, next to another guest"
+        },
+        "tour": {
+          "bajada": "From the vine leaf to the five wines of our grape.",
+          "corto": "Our grape in depth and the whole collection.",
+          "recorrido": "One grape, from start to finish. Every stop is included in the price.",
+          "pasos": [
+            {
+              "titulo": "Welcome glass",
+              "texto": "Berá Rosé in the Garden of Varieties."
+            },
+            {
+              "titulo": "The vine up close",
+              "texto": "Learn to recognise Carménère by its leaf and its bunch, and its history at Casa Acosta."
+            },
+            {
+              "titulo": "The cellar and the barrels",
+              "texto": "How wine is made, from vine to glass."
+            },
+            {
+              "titulo": "Straight from the barrel",
+              "texto": "Drawn with a pipette and tasted while it's still ageing."
+            },
+            {
+              "titulo": "Five wines with a board",
+              "texto": "From the reserva to the late harvest, the whole collection on the table."
+            }
+          ],
+          "vinosTitulo": "The whole collection",
+          "vinos": "Our grape in five wines: reserva, blend, Gran Reserva, sparkling and late harvest. And before that, the glass of Berá Rosé. You can buy any of them in the cellar.",
+          "botellas": [
+            "Berá Rosé",
+            "Ombú Reserva",
+            "Lajau",
+            "Estación Francia",
+            "Guidaí",
+            "Yaráy Guá"
+          ]
         }
       },
       "cosecha-tu-historia": {

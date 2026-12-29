@@ -219,17 +219,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
 
-      // URLs padre: hoy no tienen landing propia, y truncar la ruta es algo que
-      // hacen tanto las personas como los crawlers. TEMPORAL a propósito — la
-      // landing está planificada (ver `Dc` en docs/NOMENCLATURA.md) y un 308
-      // cacheado en los navegadores impediría estrenarla.
-      {
-        source: `${actividades}/tours`,
-        destination: "/:locale/actividades#tours",
-        permanent: false,
-      },
-      // Estas dos van al índice SIN fragmento, a diferencia de la de tours: no
-      // hay sección que liste su categoría (ver CATEGORIES_WITH_INDEX_ANCHOR en
+      // URLs padre sin portada propia: truncar la ruta es algo que hacen tanto las
+      // personas como los crawlers. TEMPORAL a propósito — sus portadas están
+      // planificadas (ver `Dc` en docs/NOMENCLATURA.md) y un 308 cacheado en los
+      // navegadores impediría estrenarlas, como se estrenó la de tours.
+      //
+      // Van al índice SIN fragmento: no hay sección que liste su categoría (ver CATEGORIES_WITH_INDEX_ANCHOR en
       // data/activities.ts). La de talleres nunca existió; la de experiencias
       // existe de nombre y muestra tarjetas-puerta, que para quien llega es lo
       // mismo que no existir. Siguen siendo temporales, así que el día que las

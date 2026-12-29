@@ -28,6 +28,9 @@ test("el encabezado de la lista solo se dibuja cuando hay lista", () => {
   assert.match(fuente, /\{hasDetail\s*&&\s*\(/);
 });
 
-test("el aviso de tickets sigue siendo solo de los tours", () => {
-  assert.match(fuente, /isTour\s*&&\s*\(/);
+test("los tours tienen su propia ruta y la ficha general ya no los genera", () => {
+  // `actividades/tours/[slug]` gana sobre `[categoria]/[slug]`. Generarlos en las dos dejaria una copia
+  // vieja del tour esperando el dia en que alguien mueva la carpeta.
+  assert.match(fuente, /activity\.category !== "tours"/);
+  assert.doesNotMatch(fuente, /isTour/);
 });

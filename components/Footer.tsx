@@ -78,8 +78,8 @@ export default async function Footer() {
   /**
    * Las dos columnas de enlaces.
    *
-   * `#tours`, `#experiencias` y `#eventos` son secciones que el índice de
-   * actividades realmente dibuja. **Talleres no está**: no tiene sección propia,
+   * Tours tiene su portada; `#experiencias` y `#eventos` son secciones que el
+   * índice de actividades realmente dibuja. **Talleres no está**: no tiene sección propia,
    * y un rótulo que no aterriza donde dice es lo mismo que se sacó con "Mapa de
    * Sitio". Si el índice estrena su sección, la fila entra acá en una línea.
    *
@@ -93,7 +93,7 @@ export default async function Footer() {
         ...(VENDIMIA_HUB
           ? [{ label: tActivities("vendimia.breadcrumb"), href: lp(VENDIMIA_HUB) }]
           : []),
-        { label: tActivities("categories.tours.name"), href: lp("/actividades#tours") },
+        { label: tActivities("categories.tours.name"), href: lp("/actividades/tours") },
         {
           label: tActivities("categories.experiencias.name"),
           href: lp("/actividades#experiencias"),
