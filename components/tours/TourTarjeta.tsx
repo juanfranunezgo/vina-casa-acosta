@@ -17,14 +17,16 @@ export default function TourTarjeta({
   tour,
   locale,
   textos,
-  propios,
+  descripcion,
+  incluye,
   reservar,
 }: {
   tour: Tour;
   locale: string;
   textos: TextosCartel;
-  /** Lo que tiene este tour y no los otros. */
-  propios: string[];
+  descripcion: string;
+  /** Todo lo que incluye, también lo que comparte con los otros: es lo que la gente compara. */
+  incluye: string[];
   reservar: string;
 }) {
   const href = `/${locale}${activityPath(tour)}`;
@@ -61,13 +63,14 @@ export default function TourTarjeta({
         )}
       </div>
       <div className="flex grow flex-col p-6">
-        <p className="font-body text-body-lg leading-snug text-on-surface">{textos.corto}</p>
-        <p className="mt-2 font-body text-body-md tabular-nums text-on-surface-variant">
-          {textos.duracion}
+        <p className="font-body text-body-md tabular-nums text-on-surface-variant">
           {textos.precio && <span className="block font-semibold text-on-surface">{textos.precio}</span>}
+          {textos.duracion}
         </p>
+        {/* Piso de cuatro líneas, para que las tres listas partan a la misma altura. */}
+        <p className="mt-3 font-body text-body-md text-on-surface-variant lg:min-h-24">{descripcion}</p>
         <ul className="mb-6 mt-4 grow space-y-2 border-t border-outline-variant/40 pt-4">
-          {propios.map((punto) => (
+          {incluye.map((punto) => (
             <li key={punto} className="flex items-start gap-2.5 font-body text-body-md text-on-surface">
               <Check className="mt-1 h-4 w-4 shrink-0 text-wine-accent" aria-hidden="true" />
               {punto}

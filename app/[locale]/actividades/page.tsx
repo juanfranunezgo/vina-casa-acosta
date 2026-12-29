@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Check, CheckCircle2, Clock, CalendarDays, MessageCircle, ArrowUpRight, ArrowRight } from "lucide-react";
+import { CheckCircle2, Clock, CalendarDays, MessageCircle, ArrowUpRight, ArrowRight } from "lucide-react";
 import FotoBorrosa from "@/components/FotoBorrosa";
 import InstagramIcon from "@/components/icons/InstagramIcon";
 import Reveal from "@/components/Reveal";
@@ -18,7 +18,7 @@ import {
   categoryDoors,
   VENDIMIA_HUB,
 } from "@/data/activities";
-import { TOURS, incluyenTodos } from "@/data/tours";
+import { TOURS } from "@/data/tours";
 import { conPrecioDeAgenda, leerAgendaServidor } from "@/lib/agendaServidor";
 import { textosDeCarteles } from "@/lib/tourTextos";
 import { fotoBorrosa } from "@/lib/fotoBorrosa";
@@ -100,12 +100,7 @@ export default async function ActividadesPage({
   // El precio de los tours lo publica la agenda de Afeleia; sin agenda, la tarjeta sale sin cifra.
   const agenda = await leerAgendaServidor();
   const toursConPrecio = tours.map((tour) => conPrecioDeAgenda(tour, agenda));
-  const incluye = (slug: string) => tTour.raw(`${slug}.highlights`) as string[];
-  const comunes = incluyenTodos(TOURS.map(({ slug }) => incluye(slug)));
-  const tarjetas = (await textosDeCarteles(locale, TOURS, agenda)).map((cartel) => ({
-    ...cartel,
-    propios: incluye(cartel.tour.slug).filter((punto) => !comunes.includes(punto)),
-  }));
+  const tarjetas = await textosDeCarteles(locale, TOURS, agenda);
 
   // Solo los tours: son los que tienen ficha propia y precio a la vista. Las
   // `experiences` no tienen página de detalle ni precio publicado acá.
@@ -236,33 +231,21 @@ export default async function ActividadesPage({
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-1 gap-gutter md:grid-cols-3">
-            {tarjetas.map(({ tour, textos, propios }, idx) => (
+          <div className="mb-12 grid grid-cols-1 gap-gutter md:grid-cols-3">
+            {tarjetas.map(({ tour, textos }, idx) => (
               <Reveal key={tour.slug} delay={idx * 100}>
                 {/* La destacada es la del tour premium, no una posición fija. */}
                 <TourTarjeta
                   locale={locale}
                   tour={tour}
                   textos={textos}
-                  propios={propios}
+                  descripcion={tTour(`${tour.slug}.description`)}
+                  incluye={tTour.raw(`${tour.slug}.highlights`) as string[]}
                   reservar={t("tours.reserveStandard")}
                 />
               </Reveal>
             ))}
           </div>
-
-          {/* Lo que comparten, una sola vez: repetido en cada tarjeta tapaba en qué se diferencian. */}
-          <Reveal className="mb-12 mt-8 flex flex-col items-center gap-x-7 gap-y-3 lg:flex-row lg:flex-wrap lg:justify-center">
-            <h3 className="font-body text-body-md font-semibold text-primary">{t("tours.comun")}</h3>
-            <ul className="flex flex-col gap-x-7 gap-y-2 sm:flex-row sm:flex-wrap sm:justify-center">
-              {comunes.map((punto) => (
-                <li key={punto} className="flex items-start gap-2 font-body text-body-md text-on-surface">
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-wine-accent" aria-hidden="true" />
-                  {punto}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
 
           <Reveal className="text-center mb-8">
             {/* Mismo antetítulo que abre cada sección de esta página: itálica

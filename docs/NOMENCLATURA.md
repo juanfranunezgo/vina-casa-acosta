@@ -60,7 +60,7 @@ Sistema de IDs para referirse a páginas y secciones del sitio de forma rápida 
 |---|---|
 | D1 | Hero cinematográfico full-bleed (foto grupal, texto claro sobre degradados) |
 | D1b | Sub-nav de sección (pestañas Tours/Experiencias/Eventos + scroll-spy), debajo del hero. Sticky **solo en desktop** (`md:sticky md:top-24`) |
-| D2 | Tours (`#tours`): tres tarjetas con el dibujo de su etiqueta sobre la foto oscurecida (`components/tours/TourTarjeta.tsx`). Cada una lista solo lo suyo; lo que comparten va una vez debajo, y las dos cosas salen de `highlights` (`incluyenTodos`) |
+| D2 | Tours (`#tours`): tres tarjetas con el dibujo de su etiqueta sobre la foto oscurecida (`components/tours/TourTarjeta.tsx`). Cada una lleva su descripción y su lista completa (`highlights`), aunque se repitan: es lo que se compara |
 | D3 | Experiencias (`#experiencias`) — tres tarjetas-puerta, no la categoría. Las dos primeras son **selectoras** (`CategoryChooserCard`): despliegan la lista de su categoría. Tren EFE es enlace externo, sin desplegable. Las tres salen de `categoryDoors` y **son las mismas de A4**, con el mismo menú (`components/CategoryMenu.tsx`); cambiar una cambia las dos. La miga de una ficha **no** apunta acá: ver `CATEGORIES_WITH_INDEX_ANCHOR` en `data/activities.ts`. |
 | D4 | Eventos (`#eventos`) |
 
