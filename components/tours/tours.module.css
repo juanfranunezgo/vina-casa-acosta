@@ -158,6 +158,14 @@
   max-width: none;
   height: 100cqh;
 }
+/* El ombú es el más ancho: en celular manda el ancho, o se le cortan el perfil y las raíces. Va apoyado
+   abajo, para que siga saliendo de la tira. */
+.tour[data-tour="ombu"] .dibujo > img,
+.cartel[data-dibujo="ombu"] .dibujo > img {
+  top: auto;
+  bottom: 0;
+  height: min(100cqh, 117cqw);
+}
 .tour[data-tour="bera"] .dibujo > img {
   height: 124cqh;
 }
