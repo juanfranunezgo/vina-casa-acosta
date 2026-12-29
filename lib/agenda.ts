@@ -152,7 +152,7 @@ async function pedir(url: string, deps: Deps): Promise<Response> {
   });
 }
 
-/** Los servicios que se venden, o `null` si no se pudo saber. Con las dos, la página ofrece WhatsApp. */
+/** Los servicios que se venden, o `null` si no se pudo saber: no es lo mismo que «no se vende ninguno». */
 export async function pedirAgenda(url: string, deps: Deps): Promise<Agenda | null> {
   try {
     const res = await pedir(url, deps);
@@ -317,12 +317,15 @@ export function partesDia(fecha: string, locale: string): { dia: string; mes: st
 /** Los siete días de la semana, de lunes a domingo, cortos y largos. */
 export function nombresSemana(locale: string): { corto: string; largo: string }[] {
   // El 4 de enero de 2027 es lunes.
-  return Array.from({ length: 7 }, (_, i) => {
+  const nombres = Array.from({ length: 7 }, (_, i) => {
     const dia = new Date(Date.UTC(2027, 0, 4 + i));
     const nombre = (weekday: "short" | "long") =>
       new Intl.DateTimeFormat(intl(locale), { timeZone: "UTC", weekday }).format(dia);
-    return { corto: conMayuscula(nombre("short").replace(".", "")).slice(0, 2), largo: nombre("long") };
+    return { corto: conMayuscula(nombre("short").replace(".", "")), largo: nombre("long") };
   });
+  // Dos letras, salvo que se repitan: en portugués, quarta y quinta serían las dos «Qu».
+  const letras = new Set(nombres.map(({ corto }) => corto.slice(0, 2))).size === 7 ? 2 : 3;
+  return nombres.map(({ corto, largo }) => ({ corto: corto.slice(0, letras), largo }));
 }
 
 /**
@@ -543,7 +546,8 @@ const CAMPO_DEL_CHECKOUT: Record<string, CampoReserva> = {
 /**
  * `POST /iniciar` con la reserva. `200` con `url` del mismo origen ⇒ a esa URL. `400` y `409` ⇒ algo
  * que la persona puede corregir. Todo lo demás (`404`, `429`, `5xx`, timeout, red, CORS) ⇒ respaldo por
- * WhatsApp. Nunca reintenta solo: un reintento podría abrir dos reservas.
+ * WhatsApp o volver a intentar. Nunca reintenta solo: lo decide la persona. Intentarlo otra vez no toma la
+ * hora dos veces, porque `/iniciar` no la aparta: queda guardada recién al pagar.
  */
 export async function iniciarReservaHora(
   url: string,

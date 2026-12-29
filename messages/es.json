@@ -1005,7 +1005,7 @@
         "cadaUna": "{precio} cada una",
         "cadaUno": "{precio} cada uno",
         "sinCosto": "Sin costo",
-        "rango": "Desde {minimo, plural, one {# persona} other {# personas}} y hasta {maximo}.",
+        "rango": "Cuenta a todos, también a los niños. Desde {minimo, plural, one {# persona} other {# personas}} y hasta {maximo}.",
         "rangoConMenores": "Desde {minimo, plural, one {# persona} other {# personas}} y hasta {maximo}, contando a los menores.",
         "quitar": "Quitar uno en {quien}",
         "agregar": "Agregar uno en {quien}",
@@ -1065,9 +1065,11 @@
         },
         "horaTomada": "Otra persona acaba de tomar las {hora}. Elige otra hora: tus datos siguen acá.",
         "cambio": "El tour cambió mientras reservabas. Revisa lo que elegiste y vuelve a continuar: tus datos siguen acá.",
+        "seApago": "Mientras elegías, este tour dejó de reservarse por esta página.",
+        "sinJavascript": "El calendario necesita JavaScript, y tu navegador lo tiene apagado.",
         "respaldo": {
           "titulo": "No pudimos abrir el pago",
-          "texto": "Mándanos este mismo pedido por WhatsApp y te confirmamos la hora.",
+          "texto": "Tus datos siguen acá. Vuelve a intentar, o mándanos este mismo pedido por WhatsApp y te confirmamos la hora.",
           "boton": "Reservar por WhatsApp",
           "mensaje": "Hola, quiero reservar el {servicio}.\nDía: {fecha}\nHora: {hora}\nPersonas: {personas}"
         },
@@ -1226,7 +1228,7 @@
             },
             {
               "titulo": "Cata de tres vinos",
-              "texto": "De las líneas Ombú y Lajau, guiada copa por copa."
+              "texto": "De las líneas Ombú y/o Lajau, guiada copa por copa."
             },
             {
               "titulo": "Tabla de maridaje",
@@ -1234,7 +1236,7 @@
             }
           ],
           "vinosTitulo": "Tres vinos y una copa de bienvenida",
-          "vinos": "Partes con Berá Rosé. Después vienen tres vinos de las líneas Ombú y Lajau. Si uno te gusta, lo compras ahí mismo en la bodega.",
+          "vinos": "Partes con Berá Rosé. Después vienen tres vinos de las líneas Ombú y/o Lajau. Si uno te gusta, lo compras ahí mismo en la bodega.",
           "botellas": [
             "Berá Rosé",
             "Línea Ombú",
@@ -1286,11 +1288,11 @@
             },
             {
               "titulo": "Cata de tres vinos con tabla",
-              "texto": "Dos de las líneas Lajau y Ombú, y el Gran Reserva Estación Francia."
+              "texto": "Dos de las líneas Lajau y/o Ombú, y el Gran Reserva Estación Francia."
             }
           ],
           "vinosTitulo": "Tres vinos, y uno que todavía está en la barrica",
-          "vinos": "Partes con Berá Rosé y pruebas el vino en crianza. En la mesa te esperan dos vinos de Lajau y Ombú y el Gran Reserva Estación Francia. Todos se pueden comprar en la bodega.",
+          "vinos": "Partes con Berá Rosé y pruebas el vino en crianza. En la mesa te esperan dos vinos de Lajau y/o Ombú y el Gran Reserva Estación Francia. Todos se pueden comprar en la bodega.",
           "botellas": [
             "Berá Rosé",
             "Línea Ombú",

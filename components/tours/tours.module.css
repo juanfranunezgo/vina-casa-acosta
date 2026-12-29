@@ -7,6 +7,8 @@
   --gris: #6b6560;
   --suave: #f5f4f2;
   --aviso: #f8e3d5;
+  /* El contorno de lo que se llena o se elige: 3,7:1 sobre blanco. */
+  --borde: #8a827b;
   --lado: clamp(16px, 5vw, 72px);
   --papel-a: #f3eee4;
   --papel-m: #e6ded1;
@@ -657,6 +659,9 @@
   line-height: 1.08;
   letter-spacing: -0.035em;
 }
+.hojaWhatsApp .avisoCaja {
+  margin-bottom: 20px;
+}
 .hojaWhatsApp p {
   max-width: 30em;
   margin: 12px 0 26px;
@@ -764,15 +769,19 @@
   }
 }
 
+/* En un celular angosto los botones pasan abajo; nunca se salen de la caja. */
 .contador {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 8px 14px;
   min-height: 72px;
   padding: 10px 10px 10px 22px;
   border-radius: 28px;
   background: var(--suave);
+}
+.contador > :first-child {
+  flex: 1 1 96px;
 }
 .contador + .contador {
   margin-top: 8px;
@@ -792,20 +801,18 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  margin-left: auto;
 }
 .contador input {
   width: 52px;
   height: 44px;
+  border: 1px solid var(--borde);
   border-radius: 14px;
-  background: none;
+  background: #fff;
   font-size: 1.375rem;
   font-weight: 600;
   text-align: center;
-}
-.contador input:hover,
-.contador input:focus {
-  background: #fff;
 }
 .redondo {
   display: grid;
@@ -907,6 +914,7 @@
   align-content: center;
   place-items: center;
   height: 64px;
+  border: 1px solid var(--borde);
   border-radius: 32px;
   background: var(--suave);
   font-size: 1.1875rem;
@@ -919,6 +927,7 @@
   font-weight: 400;
 }
 .hora input:checked + span {
+  border-color: var(--accion);
   background: var(--accion);
   color: #fff;
 }
@@ -974,7 +983,7 @@
   width: 100%;
   height: 56px;
   padding: 0 18px;
-  border: 2px solid transparent;
+  border: 1px solid var(--borde);
   border-radius: 20px;
   background: var(--suave);
   font-size: 1.125rem;
@@ -987,11 +996,14 @@
 .campos input:focus,
 .campos textarea:focus {
   border-color: var(--accion);
-  outline: 0;
+  outline: 1px solid var(--accion);
+  outline-offset: 0;
   background: #fff;
 }
 .campos [aria-invalid="true"] {
   border-color: #9a2b12;
+  outline: 1px solid #9a2b12;
+  outline-offset: 0;
 }
 .campos .nota {
   margin: 6px 0 0 4px;
@@ -1008,14 +1020,16 @@
 .monto {
   display: block;
   margin: 4px 0 8px;
-  font-size: 2.875rem;
+  /* Un grupo de 150 llega a siete cifras, y en inglés y portugués van con «CLP» delante. */
+  font-size: clamp(2rem, 11vw, 2.875rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
 }
-.respaldo {
+.botones {
   display: grid;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
 }
 .respaldo strong {
   display: block;
@@ -1043,12 +1057,13 @@
     padding-inline: 0;
   }
   .legal,
-  .respaldo {
+  .respaldo,
+  .respaldo + .botones {
     grid-column: 1 / -1;
   }
-  .respaldo {
-    grid-template-columns: 1fr auto;
-    align-items: center;
+  .botones {
+    display: flex;
+    flex-wrap: wrap;
   }
 }
 
@@ -1148,20 +1163,24 @@
   line-height: 1.35;
   text-wrap: balance;
 }
+/* Si no caben los dos, el botón baja y toma todo el ancho. */
 .cartelPie {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   color: #f3ece5;
   font-size: 1rem;
   line-height: 1.35;
   text-align: left;
 }
+.cartelPie > :first-child {
+  flex: 1000 1 auto;
+}
 .cartelPie .cartelBoton {
-  flex: none;
+  flex: 1 0 auto;
   height: 52px;
   padding-inline: 22px;
   font-size: 1rem;
@@ -1178,7 +1197,7 @@
   margin-bottom: -76px;
 }
 .cartel[data-dibujo="bera"] .dibujo > img {
-  height: 118cqh;
+  height: min(118cqh, 204cqw);
 }
 .dudas {
   display: grid;

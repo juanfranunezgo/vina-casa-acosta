@@ -141,26 +141,40 @@ export default function TourReserva({
     </header>
   );
 
+  /** La reserva por WhatsApp, con una línea que dice por qué cuando no es lo de siempre. */
+  const hojaWhatsApp = (motivo?: ReactNode) => (
+    <div className={`${s.hoja} ${s.hojaWhatsApp}`}>
+      {motivo}
+      <h3>{t("sinAgenda.titulo")}</h3>
+      <p>{t("sinAgenda.texto")}</p>
+      <Button
+        href={urlWhatsApp(t("sinAgenda.mensaje", { tour: nombre }))}
+        variant="tour"
+        size="pildora"
+        multiline
+        iconLeft={<MessageCircle className="h-5 w-5" />}
+      >
+        {t("sinAgenda.boton")}
+      </Button>
+    </div>
+  );
+
   if (!servicio || !urlIniciar || !urlAgenda) {
+    const habiaEmpezado =
+      fechaElegida !== "" || pedidas.adultos > 0 || Object.values(contacto).some((valor) => valor.trim() !== "");
     return (
       <section id="reserva" data-tour={slug} className={`${s.tour} ${s.reserva} ${s.sinAgenda} ${FUENTE_TOURS}`}>
         <div className={s.reservaLado}>
           {cabecera}
           <TourEntrada tour={nombre} dibujo={dibujo} quien="" fecha="" hora="" personas={null} />
         </div>
-        <div className={`${s.hoja} ${s.hojaWhatsApp}`}>
-          <h3>{t("sinAgenda.titulo")}</h3>
-          <p>{t("sinAgenda.texto")}</p>
-          <Button
-            href={urlWhatsApp(t("sinAgenda.mensaje", { tour: nombre }))}
-            variant="tour"
-            size="pildora"
-            multiline
-            iconLeft={<MessageCircle className="h-5 w-5" />}
-          >
-            {t("sinAgenda.boton")}
-          </Button>
-        </div>
+        {hojaWhatsApp(
+          habiaEmpezado && (
+            <div role="alert" className={s.avisoCaja}>
+              {t("seApago")}
+            </div>
+          ),
+        )}
       </section>
     );
   }
@@ -336,6 +350,12 @@ export default function TourReserva({
         />
       </div>
 
+      {/* Sin JavaScript no hay agenda que mirar ni cómo enviar: en vez de un formulario muerto, WhatsApp. */}
+      <noscript>
+        <style>{"#reserva form { display: none }"}</style>
+        {hojaWhatsApp(<div className={s.avisoCaja}>{t("sinJavascript")}</div>)}
+      </noscript>
+
       <form className={s.hoja} onSubmit={enviar} noValidate>
         {aviso?.tipo === "cambio" && (
           <p role="alert" className={`${s.avisoCaja} mb-6`}>
@@ -412,28 +432,26 @@ export default function TourReserva({
               {fecha &&
                 estadoHoras === "buscando" &&
                 [0, 1, 2].map((i) => <span key={i} className={s.hueso} aria-hidden="true" />)}
-              {libres.map((opcion) => {
-                return (
-                  <label key={opcion} className={s.hora}>
-                    <input
-                      type="radio"
-                      name="hora"
-                      value={opcion}
-                      checked={hora === opcion}
-                      onChange={() => {
-                        setHora(opcion);
-                        setAviso(null);
-                        setEnvio("quieto");
-                        limpiar("hora");
-                      }}
-                    />
-                    <span>
-                      {opcion}
-                      <small>{t("hasta", { hora: horaTermino(opcion, servicio.duracionMin) })}</small>
-                    </span>
-                  </label>
-                );
-              })}
+              {libres.map((opcion) => (
+                <label key={opcion} className={s.hora}>
+                  <input
+                    type="radio"
+                    name="hora"
+                    value={opcion}
+                    checked={hora === opcion}
+                    onChange={() => {
+                      setHora(opcion);
+                      setAviso(null);
+                      setEnvio("quieto");
+                      limpiar("hora");
+                    }}
+                  />
+                  <span>
+                    {opcion}
+                    <small>{t("hasta", { hora: horaTermino(opcion, servicio.duracionMin) })}</small>
+                  </span>
+                </label>
+              ))}
               {fecha && estadoHoras === "horas" && libres.length === 0 && (
                 <p role="status" className={`${s.avisoCaja} ${s.ancho}`}>
                   {t("sinHoras", { dia })}
@@ -539,17 +557,25 @@ export default function TourReserva({
             </span>
             <span className={`${s.nota} block`}>{servicio.lugar}</span>
           </div>
-          {envio !== "respaldo" && (
-            <Button type="submit" variant="tour" size="pildora" loading={envio === "enviando"} aria-disabled={envio === "enviando"}>
-              {envio === "enviando" ? t("abriendo") : t("continuar")}
-            </Button>
-          )}
           {envio === "respaldo" && (
             <div id="reserva-respaldo" tabIndex={-1} role="alert" className={`${s.avisoCaja} ${s.respaldo}`}>
-              <p>
-                <strong>{t("respaldo.titulo")}</strong>
-                {t("respaldo.texto")}
-              </p>
+              <strong>{t("respaldo.titulo")}</strong>
+              {t("respaldo.texto")}
+            </div>
+          )}
+          {/* El de enviar es siempre el mismo botón: al volver a intentar, el foco no se pierde. */}
+          <div className={s.botones}>
+            <Button
+              type="submit"
+              variant="tour"
+              size="pildora"
+              multiline
+              loading={envio === "enviando"}
+              aria-disabled={envio === "enviando"}
+            >
+              {envio === "enviando" ? t("abriendo") : envio === "respaldo" ? t("reintentar") : t("continuar")}
+            </Button>
+            {envio === "respaldo" && (
               <Button
                 href={urlRespaldoAgenda(CONTACT_WHATSAPP_URL, (datos) => t("respaldo.mensaje", datos), {
                   servicio: nombre,
@@ -566,8 +592,8 @@ export default function TourReserva({
               >
                 {t("respaldo.boton")}
               </Button>
-            </div>
-          )}
+            )}
+          </div>
           <div className={s.legal}>
             <p>{t("nota")}</p>
             <ul>

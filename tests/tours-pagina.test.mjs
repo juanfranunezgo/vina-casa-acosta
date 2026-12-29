@@ -230,3 +230,28 @@ test("los dibujos de los correos siguen en su dirección, tal como se subieron",
     assert.equal(width, nombre.includes("logo") ? 156 : nombre.includes("tarjeta") ? 576 : 700, nombre);
   }
 });
+
+test("los vinos del Ombú y el Berá no prometen las dos líneas: son «y/o»", () => {
+  const YO = { es: "y/o", en: "and/or", pt: "e/ou" };
+  for (const locale of LOCALES) {
+    for (const slug of ["ombu", "bera"]) {
+      const { pasos, vinos } = bundles[locale].activities.items[slug].tour;
+      const frases = [vinos, ...pasos.map(({ texto }) => texto)]
+        .flatMap((texto) => texto.split(". "))
+        .filter((frase) => frase.includes("Ombú") && frase.includes("Lajau"));
+      assert.equal(frases.length, 2, `${locale}: ${slug}`);
+      for (const frase of frases) assert.ok(frase.includes(YO[locale]), `${locale}: ${slug}: ${frase}`);
+    }
+  }
+});
+
+test("con un solo precio, la página dice que los niños también cuentan", () => {
+  const NINOS = { es: /niños/, en: /children/, pt: /crianças/ };
+  for (const locale of LOCALES) {
+    const { reserva } = bundles[locale].activities.tours;
+    assert.match(reserva.rango, NINOS[locale]);
+    // Con precio para menores ya hay un contador aparte: ahí sobra.
+    assert.doesNotMatch(reserva.rangoConMenores, NINOS[locale]);
+  }
+  assert.equal(bundles.pt.activities.tours.reserva.hasta, "até às {hora}");
+});

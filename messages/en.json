@@ -1005,7 +1005,7 @@
         "cadaUna": "{precio} each",
         "cadaUno": "{precio} each",
         "sinCosto": "Free",
-        "rango": "From {minimo, plural, one {# person} other {# people}} up to {maximo}.",
+        "rango": "Count everyone, children too. From {minimo, plural, one {# person} other {# people}} up to {maximo}.",
         "rangoConMenores": "From {minimo, plural, one {# person} other {# people}} up to {maximo}, including under-18s.",
         "quitar": "Remove one from {quien}",
         "agregar": "Add one to {quien}",
@@ -1065,9 +1065,11 @@
         },
         "horaTomada": "Someone else just took {hora}. Choose another time: your details are still here.",
         "cambio": "The tour changed while you were booking. Check your choices and continue again: your details are still here.",
+        "seApago": "While you were choosing, this tour stopped taking bookings on this page.",
+        "sinJavascript": "The calendar needs JavaScript, and your browser has it turned off.",
         "respaldo": {
           "titulo": "We couldn't open the payment page",
-          "texto": "Send us this same request on WhatsApp and we'll confirm your time.",
+          "texto": "Your details are still here. Try again, or send us this same request on WhatsApp and we'll confirm your time.",
           "boton": "Book on WhatsApp",
           "mensaje": "Hi, I'd like to book the {servicio}.\nDay: {fecha}\nTime: {hora}\nPeople: {personas}"
         },
@@ -1226,7 +1228,7 @@
             },
             {
               "titulo": "Three-wine tasting",
-              "texto": "From the Ombú and Lajau lines, guided glass by glass."
+              "texto": "From the Ombú and/or Lajau lines, guided glass by glass."
             },
             {
               "titulo": "Pairing board",
@@ -1234,7 +1236,7 @@
             }
           ],
           "vinosTitulo": "Three wines and a welcome glass",
-          "vinos": "You start with Berá Rosé. Then come three wines from the Ombú and Lajau lines. If you like one, you can buy it right there in the cellar.",
+          "vinos": "You start with Berá Rosé. Then come three wines from the Ombú and/or Lajau lines. If you like one, you can buy it right there in the cellar.",
           "botellas": [
             "Berá Rosé",
             "Ombú line",
@@ -1286,11 +1288,11 @@
             },
             {
               "titulo": "Three-wine tasting with a board",
-              "texto": "Two from the Lajau and Ombú lines, and the Estación Francia Gran Reserva."
+              "texto": "Two from the Lajau and/or Ombú lines, and the Estación Francia Gran Reserva."
             }
           ],
           "vinosTitulo": "Three wines, and one still in the barrel",
-          "vinos": "You start with Berá Rosé and taste the wine as it ages. At the table there are two wines from Lajau and Ombú and the Estación Francia Gran Reserva. You can buy any of them in the cellar.",
+          "vinos": "You start with Berá Rosé and taste the wine as it ages. At the table there are two wines from Lajau and/or Ombú and the Estación Francia Gran Reserva. You can buy any of them in the cellar.",
           "botellas": [
             "Berá Rosé",
             "Ombú line",

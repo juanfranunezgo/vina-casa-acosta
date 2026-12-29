@@ -1005,7 +1005,7 @@
         "cadaUna": "{precio} cada uma",
         "cadaUno": "{precio} cada um",
         "sinCosto": "Sem custo",
-        "rango": "A partir de {minimo, plural, one {# pessoa} other {# pessoas}} e até {maximo}.",
+        "rango": "Conte todos, também as crianças. A partir de {minimo, plural, one {# pessoa} other {# pessoas}} e até {maximo}.",
         "rangoConMenores": "A partir de {minimo, plural, one {# pessoa} other {# pessoas}} e até {maximo}, contando os menores.",
         "quitar": "Remover um em {quien}",
         "agregar": "Adicionar um em {quien}",
@@ -1016,7 +1016,7 @@
         "antesMensaje": "Olá, quero reservar o {tour} com pouca antecedência.",
         "horaTitulo": "A que horas?",
         "eligeDia": "Escolha primeiro o dia.",
-        "hasta": "até as {hora}",
+        "hasta": "até às {hora}",
         "buscandoHoras": "Buscando os horários livres…",
         "horasListas": "{cuantas, plural, one {Resta # horário} other {Restam # horários}} para {dia}.",
         "sinHoras": "Não há mais horários para {dia}. Tente outro dia.",
@@ -1033,7 +1033,7 @@
         "faltaDia": "Falta escolher o dia e o horário.",
         "faltaHora": "{dia}. Falta escolher o horário.",
         "cuando": "{dia}, das {hora} às {termino}.",
-        "continuar": "Continuar para o pagamento",
+        "continuar": "Ir para o pagamento",
         "abriendo": "Abrindo o pagamento…",
         "nota": "Na próxima etapa você confere o total e paga. Seu horário fica guardado quando você aperta Pagar. A página de pagamento está em espanhol.",
         "condiciones": "Condições do tour (em espanhol)",
@@ -1065,9 +1065,11 @@
         },
         "horaTomada": "Outra pessoa acabou de reservar as {hora}. Escolha outro horário: seus dados continuam aqui.",
         "cambio": "O tour mudou enquanto você reservava. Confira suas escolhas e continue de novo: seus dados continuam aqui.",
+        "seApago": "Enquanto você escolhia, este tour deixou de aceitar reservas nesta página.",
+        "sinJavascript": "O calendário precisa de JavaScript, e seu navegador está com ele desativado.",
         "respaldo": {
           "titulo": "Não conseguimos abrir o pagamento",
-          "texto": "Mande este mesmo pedido pelo WhatsApp e confirmamos o horário.",
+          "texto": "Seus dados continuam aqui. Tente de novo ou mande este mesmo pedido pelo WhatsApp e confirmamos o horário.",
           "boton": "Reservar pelo WhatsApp",
           "mensaje": "Olá, quero reservar o {servicio}.\nDia: {fecha}\nHorário: {hora}\nPessoas: {personas}"
         },
@@ -1226,7 +1228,7 @@
             },
             {
               "titulo": "Degustação de três vinhos",
-              "texto": "Das linhas Ombú e Lajau, guiada taça por taça."
+              "texto": "Das linhas Ombú e/ou Lajau, guiada taça por taça."
             },
             {
               "titulo": "Tábua de harmonização",
@@ -1234,7 +1236,7 @@
             }
           ],
           "vinosTitulo": "Três vinhos e uma taça de boas-vindas",
-          "vinos": "Você começa com Berá Rosé. Depois vêm três vinhos das linhas Ombú e Lajau. Se gostar de um, pode comprá-lo ali mesmo na adega.",
+          "vinos": "Você começa com Berá Rosé. Depois vêm três vinhos das linhas Ombú e/ou Lajau. Se gostar de um, pode comprá-lo ali mesmo na adega.",
           "botellas": [
             "Berá Rosé",
             "Linha Ombú",
@@ -1286,11 +1288,11 @@
             },
             {
               "titulo": "Degustação de três vinhos com tábua",
-              "texto": "Dois das linhas Lajau e Ombú, e o Gran Reserva Estación Francia."
+              "texto": "Dois das linhas Lajau e/ou Ombú, e o Gran Reserva Estación Francia."
             }
           ],
           "vinosTitulo": "Três vinhos, e um que ainda está na barrica",
-          "vinos": "Você começa com Berá Rosé e prova o vinho enquanto amadurece. À mesa esperam dois vinhos de Lajau e Ombú e o Gran Reserva Estación Francia. Todos podem ser comprados na adega.",
+          "vinos": "Você começa com Berá Rosé e prova o vinho enquanto amadurece. À mesa esperam dois vinhos de Lajau e/ou Ombú e o Gran Reserva Estación Francia. Todos podem ser comprados na adega.",
           "botellas": [
             "Berá Rosé",
             "Linha Ombú",

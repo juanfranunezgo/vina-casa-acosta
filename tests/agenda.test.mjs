@@ -152,6 +152,11 @@ test("las fechas se leen igual en cualquier zona horaria", () => {
   assert.equal(A.formatoMes("2027-01", "es"), "Enero de 2027");
   assert.deepEqual(A.partesDia("2027-01-09", "es"), { dia: "9", mes: "Enero", anio: "2027" });
   assert.deepEqual(A.nombresSemana("es").map((d) => d.corto), ["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"]);
+  // Con dos letras, en portugués se repetían «Qu» y «Se».
+  assert.deepEqual(A.nombresSemana("pt").map((d) => d.corto), ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]);
+  for (const locale of ["es", "en", "pt"]) {
+    assert.equal(new Set(A.nombresSemana(locale).map((d) => d.corto)).size, 7, locale);
+  }
   assert.match(A.formatoDia("2027-01-09", "en"), /Saturday, January 9/);
   assert.match(A.formatoDia("2027-01-09", "pt"), /sábado, 9 de janeiro/);
 });
