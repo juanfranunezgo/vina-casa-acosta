@@ -263,6 +263,11 @@ export function leerEventoVendimia(catalogo: unknown): EventoReserva | null {
   return vendimias.sort((a, b) => primeraFecha(a) - primeraFecha(b))[0] ?? null;
 }
 
+/** El mismo evento con todas sus fechas cerradas: para quien estaba reservando cuando se despublicó. */
+export function cerrarFechas<E extends Pick<EventoReserva, "fechas">>(evento: E): E {
+  return { ...evento, fechas: evento.fechas.map((fecha) => ({ ...fecha, disponible: false })) };
+}
+
 /** Lo que se sabe del evento: hay, seguro que no hay, o todavía no se sabe. */
 export type NoticiaEvento =
   | { tipo: "evento"; evento: EventoReserva }

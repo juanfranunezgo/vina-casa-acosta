@@ -26,13 +26,68 @@ export const EventoInicial = createContext<EventoReserva | null>(null);
 
 const INICIAL = { tipo: "sin_noticia" } as const satisfies NoticiaEvento;
 
-let estado: NoticiaEvento = INICIAL;
-let pedido: Promise<void> | null = null;
-const oyentes = new Set<() => void>();
+/** Con la lectura del catálogo por parámetro, para probarla sin red. */
+export function crearTiendaEvento(leerCatalogo: (cache: RequestCache) => Promise<NoticiaEvento>) {
+  let estado: NoticiaEvento = INICIAL;
+  let inicial: EventoReserva | null = null;
+  let primera: Promise<void> | null = null;
+  let revisando = false;
+  /** Los pedidos se numeran: una respuesta pedida antes no reemplaza a una pedida después. */
+  let pedidos = 0;
+  let publicado = 0;
+  const oyentes = new Set<() => void>();
 
-function publicar(siguiente: NoticiaEvento) {
-  estado = siguiente;
-  oyentes.forEach((oyente) => oyente());
+  const mostrado = () => eventoVisible(estado, inicial).evento;
+
+  async function pedir(cache: RequestCache) {
+    const numero = ++pedidos;
+    return { numero, noticia: await leerCatalogo(cache) };
+  }
+
+  function publicar({ numero, noticia }: { numero: number; noticia: NoticiaEvento }) {
+    // «Sin noticia» no cambia nada: un corte de Afeleia no puede borrar lo que se estaba viendo.
+    if (noticia.tipo === "sin_noticia" || numero < publicado) return;
+    publicado = numero;
+    estado = noticia;
+    oyentes.forEach((oyente) => oyente());
+  }
+
+  async function consultar() {
+    let respuesta = await pedir("default");
+    // El servidor traía fechas y esta respuesta, que puede venir de la caché, dice que no hay: antes de
+    // decir «Avísame» se pregunta una vez más, sin caché.
+    if (respuesta.noticia.tipo === "ninguno" && mostrado()) respuesta = await pedir("no-cache");
+    publicar(respuesta);
+  }
+
+  async function recargar() {
+    publicar(await pedir("no-cache"));
+  }
+
+  return {
+    leer: () => estado,
+    suscribir(oyente: () => void) {
+      oyentes.add(oyente);
+      primera ??= consultar();
+      return () => {
+        oyentes.delete(oyente);
+      };
+    },
+    /** El evento que trajo el servidor, o `null` al salir de la página. */
+    fijarInicial(evento: EventoReserva | null) {
+      inicial = evento;
+    },
+    recargar,
+    /** Quien espera con la página abierta entra solo: pasada la hora se vuelve a pedir el catálogo. */
+    revisarApertura(apertura: number | null, ahora: number) {
+      const evento = mostrado();
+      if (revisando || !evento || !debeRevisarApertura(evento, apertura, ahora)) return;
+      revisando = true;
+      void recargar().finally(() => {
+        revisando = false;
+      });
+    },
+  };
 }
 
 async function leerDelCatalogo(cache: RequestCache): Promise<NoticiaEvento> {
@@ -50,28 +105,20 @@ async function leerDelCatalogo(cache: RequestCache): Promise<NoticiaEvento> {
   }
 }
 
-function suscribir(oyente: () => void) {
-  oyentes.add(oyente);
-  pedido ??= leerDelCatalogo("default").then(publicar);
-  return () => {
-    oyentes.delete(oyente);
-  };
-}
+const tienda = crearTiendaEvento(leerDelCatalogo);
+
+export const fijarEventoInicial = tienda.fijarInicial;
 
 /**
- * Vuelve a pedir el catálogo después de un `400` o `409`. Si la respuesta no trae el evento se
- * conserva el que había: un corte de Afeleia esconde la clave unos minutos, y eso no puede borrarle
- * el formulario a quien lo está llenando.
+ * Vuelve a pedir el catálogo después de un `400` o `409`. Si la vendimia se despublicó, también se
+ * entera: quien está llenando la reserva la conserva con las fechas cerradas (`VendimiaReserva`).
  */
-export async function recargarEventoVendimia(): Promise<void> {
-  const noticia = await leerDelCatalogo("no-cache");
-  if (noticia.tipo === "evento") publicar(noticia);
-}
+export const recargarEventoVendimia = tienda.recargar;
 
 /** `sinFecha` es que se sabe que no hay; no es lo mismo que todavía no saberlo. */
 export function useEventoVendimia(): { evento: EventoReserva | null; sinFecha: boolean } {
   const inicial = useContext(EventoInicial);
-  return eventoVisible(useSyncExternalStore(suscribir, () => estado, () => INICIAL), inicial);
+  return eventoVisible(useSyncExternalStore(tienda.suscribir, tienda.leer, () => INICIAL), inicial);
 }
 
 /** Con la venta cerrada es `null`, y la página queda con la consulta. Ver `checkoutDeReservas`. */
@@ -86,23 +133,12 @@ export const aperturaVendimia = leerApertura(process.env.NEXT_PUBLIC_VENDIMIA_AP
 const RELOJ_MS = 30_000;
 const oyentesReloj = new Set<() => void>();
 let reloj: ReturnType<typeof setInterval> | null = null;
-let revisando = false;
-
-/** Quien espera con la página abierta entra solo: pasada la hora se vuelve a pedir el catálogo. */
-function revisarApertura() {
-  if (revisando || document.visibilityState !== "visible") return;
-  if (estado.tipo !== "evento" || !debeRevisarApertura(estado.evento, aperturaVendimia, Date.now())) return;
-  revisando = true;
-  void recargarEventoVendimia().finally(() => {
-    revisando = false;
-  });
-}
 
 /** Un solo reloj para toda la página: varios componentes no multiplican los pedidos. */
 function suscribirReloj(oyente: () => void) {
   oyentesReloj.add(oyente);
   reloj ??= setInterval(() => {
-    revisarApertura();
+    if (document.visibilityState === "visible") tienda.revisarApertura(aperturaVendimia, Date.now());
     oyentesReloj.forEach((avisar) => avisar());
   }, RELOJ_MS);
   return () => {
