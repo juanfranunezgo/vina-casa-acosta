@@ -20,6 +20,7 @@ import {
   MAX_MASCOTAS,
   MENORES_POR_ADULTO,
   ajustarFichas,
+  cerrarFechas,
   edadesDeRango,
   enlaceLegal,
   formatoApertura,
@@ -192,13 +193,18 @@ function Pasos({ actual, etiquetas }: { actual: 1 | 2; etiquetas: string[] }) {
 /**
  * Dv7 — La reserva. Con un evento publicado y el checkout configurado reemplaza a la consulta; sin
  * ellos (el estado de hoy) la consulta sigue tal cual. Si la persona ya empezó a escribir en la
- * consulta cuando llega el evento, no se la cambia bajo los dedos.
+ * consulta cuando llega el evento, no se la cambia bajo los dedos. Tampoco al revés: si la vendimia se
+ * despublica mientras alguien reserva, el formulario sigue con sus datos y las fechas cerradas.
  */
 export default function VendimiaReserva({ consulta }: { consulta: ReactNode }) {
   const { evento } = useEventoVendimia();
   const [consultaEnUso, setConsultaEnUso] = useState(false);
+  const [reservaEnUso, setReservaEnUso] = useState(false);
+  const [ultimo, setUltimo] = useState(evento);
+  if (evento && evento !== ultimo) setUltimo(evento);
+  const vendible = evento ?? (reservaEnUso && ultimo ? cerrarFechas(ultimo) : null);
 
-  if (!evento || !urlCheckoutVendimia || consultaEnUso) {
+  if (!vendible || !urlCheckoutVendimia || consultaEnUso) {
     return (
       <div
         onFocusCapture={() => {
@@ -209,7 +215,13 @@ export default function VendimiaReserva({ consulta }: { consulta: ReactNode }) {
       </div>
     );
   }
-  return <FormularioReserva evento={evento} urlCheckout={urlCheckoutVendimia} />;
+  const enUso = () => setReservaEnUso(true);
+  return (
+    // Los dos eventos: en Safari, tocar un botón no le da el foco.
+    <div onFocusCapture={enUso} onClickCapture={enUso}>
+      <FormularioReserva evento={vendible} urlCheckout={urlCheckoutVendimia} />
+    </div>
+  );
 }
 
 type Aviso =

@@ -320,6 +320,11 @@ navegador solo lo actualiza. Con la venta abierta, «Avísame…» aparece únic
 lista de eventos y no hay ninguna vendimia: una falla, o la clave `eventos` escondida por un corte, dejan
 lo del servidor o un «Reservar» a secas (`eventoVisible`).
 
+Las respuestas del navegador se ordenan en `crearTiendaEvento` (`lib/eventoVendimia.ts`): una pedida antes
+no reemplaza a una pedida después; si la primera contradice al servidor se pregunta otra vez sin caché
+antes de decir «Avísame…»; y el refresco tras un rechazo del checkout también se entera de que la vendimia
+se despublicó. A quien la estaba reservando no se le quita el formulario: queda con las fechas cerradas.
+
 **Reservas pagadas desde la Vendimia 2027 (2026-11-22).** Dv7 lee `catalogo.eventos`, pide los datos y hace `POST /iniciar` con `{ reserva }`; el checkout de Afeleia
 revisa y cobra. Fechas, rangos, precios y cupos **no se escriben en este repo**. Sin la clave
 `eventos` (o sin `NEXT_PUBLIC_AFELEIA_CHECKOUT_URL`) la página sigue con la consulta de
