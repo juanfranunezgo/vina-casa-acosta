@@ -205,3 +205,9 @@ test("las páginas de los tours se renuevan solas y piden la agenda en el servid
     assert.match(texto, /export const revalidate = 60;/, ruta);
   }
 });
+
+test("la foto de la portada va encima de su miniatura borrosa", async () => {
+  // La miniatura va posicionada: una foto sin posicionar se pinta debajo y la portada queda borrosa para siempre.
+  const portada = await leer("components/tours/TourPortada.tsx");
+  assert.match(portada, /<FotoBorrosa[\s\S]*?<picture className="absolute inset-0">/);
+});

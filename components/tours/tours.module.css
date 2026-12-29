@@ -235,10 +235,12 @@
 }
 .tiraSola {
   display: block;
+  align-self: center;
 }
 .tiraSola > :nth-child(n) {
   display: block;
   text-align: left;
+  white-space: normal;
 }
 .tiraDatos strong {
   color: var(--tinta);
@@ -253,6 +255,9 @@
   height: 92px;
   margin: 0 14px;
   border-top: 2px dotted color-mix(in srgb, var(--tinta) 38%, transparent);
+}
+.tiraDatos.tiraSola strong {
+  font-size: 1.5rem;
 }
 @media (max-width: 350px) {
   .tiraDatos {

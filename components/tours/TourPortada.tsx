@@ -39,7 +39,8 @@ export default function TourPortada({
     >
       <div className={s.fondo}>
         <FotoBorrosa {...borrosa} className={s.fondoFoto} />
-        <picture>
+        {/* Posicionada como la miniatura: si no, la miniatura queda encima. */}
+        <picture className="absolute inset-0">
           {/* `sizes` lleva el alto: con `object-cover` la foto se estira hasta cubrirlo. */}
           <source media="(min-aspect-ratio: 3/4)" srcSet={foto.escritorio} sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" />
           <source srcSet={foto.movil} sizes="100vw" />
