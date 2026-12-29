@@ -201,6 +201,8 @@ Afeleia**. El contrato es «Reservas por hora» del manual de conexión, en el r
 - **Fotos y dibujos:** `npm run fotos:tours`, desde `_fuentes-fotos/tours/`. Las botellas son las fotos
   de estudio originales de la viña, recortadas sin retocar. **La galería tiene lugar para más:** una
   foto nueva en `photos.gallery.more` (`data/activities.ts`), con su `alt` en los tres idiomas, aparece sola.
+- **`public/images/correos-tours/` no se toca:** son los dibujos de los correos de la reserva, que los
+  piden por su enlace directo. Ni renombrar, ni mover, ni optimizar.
 - **Trampa pagada:** la letra cobre de la entrada va en SVG. Con `background-clip: text`, Chrome la
   borra cuando la entrada gira.
 - **Los tres botones de los correos** entraron al `Button`: variantes `tour` y `claro`, tamaño `pildora`.

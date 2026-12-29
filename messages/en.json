@@ -1039,6 +1039,7 @@
         "nota": "On the next step you check the total and pay. Your time is held once you press Pay. The payment page is in Spanish.",
         "condiciones": "Tour conditions (in Spanish)",
         "terminos": "General terms (in Spanish)",
+        "terminosYCondiciones": "Terms and conditions (in Spanish)",
         "privacidad": "Privacy policy (in Spanish)",
         "errores": {
           "personas": "Check how many are coming.",

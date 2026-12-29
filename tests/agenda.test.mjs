@@ -179,13 +179,14 @@ test("las personas se ajustan al mínimo y al máximo, siempre con un adulto", (
   assert.deepEqual(A.ajustarPersonas(sin, { adultos: 2, menores: 3 }), { adultos: 5, menores: 0 });
 });
 
-test("no se puede bajar del mínimo, pasar del máximo ni quedar sin adultos", () => {
+test("cada cantidad tiene su tope según las demás, y siempre va un adulto", () => {
   const s = servicio({ minimo: 2, maximo: 3 });
-  assert.ok(!A.puedeMover(s, { adultos: 2, menores: 0 }, "adultos", -1));
-  assert.ok(A.puedeMover(s, { adultos: 2, menores: 0 }, "menores", 1));
-  assert.ok(!A.puedeMover(s, { adultos: 2, menores: 1 }, "adultos", 1));
-  assert.ok(!A.puedeMover(s, { adultos: 1, menores: 2 }, "adultos", -1));
-  assert.ok(!A.puedeMover(s, { adultos: 2, menores: 0 }, "menores", -1));
+  assert.deepEqual(A.limitesDe(s, { adultos: 2, menores: 0 }, "adultos"), { minimo: 2, maximo: 3 });
+  assert.deepEqual(A.limitesDe(s, { adultos: 2, menores: 0 }, "menores"), { minimo: 0, maximo: 1 });
+  assert.deepEqual(A.limitesDe(s, { adultos: 1, menores: 2 }, "adultos"), { minimo: 1, maximo: 1 });
+  assert.deepEqual(A.limitesDe(s, { adultos: 1, menores: 1 }, "menores"), { minimo: 1, maximo: 2 });
+  const grande = servicio({ minimo: 4, maximo: 150, precio_menor: null });
+  assert.deepEqual(A.limitesDe(grande, { adultos: 4, menores: 0 }, "adultos"), { minimo: 4, maximo: 150 });
 });
 
 test("arma el cuerpo del contrato, con los textos limpios", () => {

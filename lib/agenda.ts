@@ -338,21 +338,17 @@ export function ajustarPersonas(servicio: Servicio, personas: Personas): Persona
   return { adultos: Math.max(adultos, servicio.minimo - menores), menores };
 }
 
-/** Si se puede sumar o quitar a una persona sin salir de lo que el servicio admite. */
-export function puedeMover(
+/** Entre cuántas y cuántas puede ir ese tipo de persona, sin tocar a las demás y siempre con un adulto. */
+export function limitesDe(
   servicio: Servicio,
   personas: Personas,
   quien: keyof Personas,
-  cuanto: 1 | -1,
-): boolean {
-  const siguiente = { ...personas, [quien]: personas[quien] + cuanto };
-  const total = totalPersonas(siguiente);
-  return (
-    siguiente.adultos >= 1 &&
-    siguiente.menores >= 0 &&
-    total >= servicio.minimo &&
-    total <= servicio.maximo
-  );
+): { minimo: number; maximo: number } {
+  const otros = quien === "adultos" ? personas.menores : personas.adultos;
+  return {
+    minimo: Math.max(servicio.minimo - otros, quien === "adultos" ? 1 : 0),
+    maximo: servicio.maximo - otros,
+  };
 }
 
 // --- Validación y armado ---------------------------------------------------------------

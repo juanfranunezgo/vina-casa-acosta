@@ -211,3 +211,22 @@ test("la foto de la portada va encima de su miniatura borrosa", async () => {
   const portada = await leer("components/tours/TourPortada.tsx");
   assert.match(portada, /<FotoBorrosa[\s\S]*?<picture className="absolute inset-0">/);
 });
+
+test("los dibujos de los correos siguen en su dirección, tal como se subieron", async () => {
+  // Los correos de la reserva los piden por su enlace directo, que queda escrito en Afeleia: renombrar,
+  // mover u optimizar uno rompe correos que la gente ya recibió. Los dos colores son parte del nombre.
+  const carpeta = "public/images/correos-tours";
+  const nombres = [
+    ["bera", "f3e4da-1d1d42"],
+    ["carmenere", "2c151a-ffffff"],
+    ["ombu", "ede6db-15100e"],
+  ].flatMap(([tour, colores]) =>
+    [`escena-${colores}`, "logo", "tarjeta", "velada"].map((pieza) => `${tour}.${pieza}.png`),
+  );
+  assert.deepEqual((await readdir(raiz(carpeta))).sort(), nombres.sort());
+  for (const nombre of nombres) {
+    const { format, width } = await sharp(await readFile(raiz(`${carpeta}/${nombre}`))).metadata();
+    assert.equal(format, "png", nombre);
+    assert.equal(width, nombre.includes("logo") ? 156 : nombre.includes("tarjeta") ? 576 : 700, nombre);
+  }
+});

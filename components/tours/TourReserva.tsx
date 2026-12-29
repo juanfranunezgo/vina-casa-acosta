@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { MessageCircle, Minus, Plus } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 import {
   CAMPOS_EN_ORDEN,
@@ -11,8 +11,8 @@ import {
   formatoDia,
   horaTermino,
   iniciarReservaHora,
+  limitesDe,
   pedirHoras,
-  puedeMover,
   totalOrientativo,
   totalPersonas,
   urlRespaldoAgenda,
@@ -29,6 +29,7 @@ import { FUENTE_TOURS } from "@/lib/fuenteTours";
 import { PRIVACIDAD_PDF } from "@/lib/legal";
 import { enlaceLegal } from "@/lib/vendimiaReserva";
 import TourCalendario from "./TourCalendario";
+import TourContador from "./TourContador";
 import TourEntrada from "./TourEntrada";
 import { useTextosServicio } from "./useTextosServicio";
 import s from "./tours.module.css";
@@ -266,48 +267,37 @@ export default function TourReserva({
     "aria-describedby": errores[campo] ? idError(campo) : undefined,
   });
 
-  const contador = (quien: keyof Personas, titulo: string, detalle: string) => {
-    const mover = (cuanto: 1 | -1) => {
-      setPedidas({ ...personas, [quien]: personas[quien] + cuanto });
-      limpiar("personas");
-    };
-    return (
-      <div className={s.contador} role="group" aria-label={titulo}>
-        <div>
-          <strong>{titulo}</strong>
-          <small>{detalle}</small>
-        </div>
-        <div className={s.contadorBotones}>
-          <button
-            type="button"
-            className={s.redondo}
-            aria-label={t("quitar", { quien: titulo })}
-            disabled={!puedeMover(servicio, personas, quien, -1)}
-            onClick={() => mover(-1)}
-          >
-            <Minus aria-hidden="true" className="h-5 w-5" />
-          </button>
-          <output aria-live="polite">{personas[quien]}</output>
-          <button
-            type="button"
-            id={quien === "adultos" ? idCampo("personas") : undefined}
-            className={s.redondo}
-            aria-label={t("agregar", { quien: titulo })}
-            disabled={!puedeMover(servicio, personas, quien, 1)}
-            onClick={() => mover(1)}
-          >
-            <Plus aria-hidden="true" className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-    );
-  };
+  const contador = (quien: keyof Personas, titulo: string, detalle: string) => (
+    <TourContador
+      key={quien}
+      id={quien === "adultos" ? idCampo("personas") : "reserva-menores"}
+      titulo={titulo}
+      detalle={detalle}
+      valor={personas[quien]}
+      {...limitesDe(servicio, personas, quien)}
+      onCambiar={(valor) => {
+        setPedidas({ ...personas, [quien]: valor });
+        limpiar("personas");
+      }}
+      quitar={t("quitar", { quien: titulo })}
+      agregar={t("agregar", { quien: titulo })}
+      describe={errores.personas ? idError("personas") : "reserva-personas-rango"}
+      invalido={Boolean(errores.personas)}
+    />
+  );
 
   const precioAdulto = precio(servicio.precioAdulto);
   const limites = { minimo: servicio.minimo, maximo: servicio.maximo };
+  const condiciones = servicio.condiciones && enlaceLegal(servicio.condiciones.url);
+  const terminos = servicio.terminos && enlaceLegal(servicio.terminos.url);
   const documentos = [
-    { texto: t("condiciones"), url: servicio.condiciones && enlaceLegal(servicio.condiciones.url) },
-    { texto: t("terminos"), url: servicio.terminos && enlaceLegal(servicio.terminos.url) },
+    // La viña puede tener un solo documento para las dos cosas: entonces va un solo enlace.
+    ...(condiciones && condiciones === terminos
+      ? [{ texto: t("terminosYCondiciones"), url: terminos }]
+      : [
+          { texto: t("condiciones"), url: condiciones },
+          { texto: t("terminos"), url: terminos },
+        ]),
     { texto: t("privacidad"), url: PRIVACIDAD_PDF },
   ].filter((documento): documento is { texto: string; url: string } => Boolean(documento.url));
 
@@ -347,7 +337,7 @@ export default function TourReserva({
                 )}
               </>
             )}
-            <p className={`${s.nota} mt-2.5`}>
+            <p id="reserva-personas-rango" className={`${s.nota} mt-2.5`}>
               {t(servicio.precioMenor === null ? "rango" : "rangoConMenores", limites)}
             </p>
             {error("personas")}
