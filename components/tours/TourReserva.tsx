@@ -8,6 +8,7 @@ import {
   CAMPOS_EN_ORDEN,
   MAX_MENSAJE,
   ajustarPersonas,
+  cambiaLoElegido,
   fechaReservable,
   formatoDia,
   horaTermino,
@@ -39,6 +40,8 @@ import s from "./tours.module.css";
 type Contacto = { nombre: string; email: string; telefono: string; mensaje: string };
 /** Lo que el checkout contestó y la persona puede arreglar. */
 type Aviso = { tipo: "hora"; hora: string } | { tipo: "cambio" } | null;
+/** Mientras se envía, guarda el servicio con que se envió: la hoja no cambia hasta que llega la respuesta. */
+type Envio = "quieto" | "respaldo" | { con: Servicio };
 
 const SIN_CONTACTO: Contacto = { nombre: "", email: "", telefono: "", mensaje: "" };
 const idCampo = (campo: CampoReserva) => `reserva-${campo}`;
@@ -102,7 +105,10 @@ export default function TourReserva({
 }) {
   const { t: tTours, locale, precio } = useTextosServicio();
   const t = (clave: string, valores?: Record<string, string | number>) => tTours(`reserva.${clave}`, valores);
-  const servicio = useServicio(slug, inicial);
+  const vigente = useServicio(slug, inicial);
+  const [envio, setEnvio] = useState<Envio>("quieto");
+  const pendiente = typeof envio === "object";
+  const servicio = pendiente ? envio.con : vigente;
 
   const [pedidas, setPedidas] = useState<Personas>({ adultos: 0, menores: 0 });
   const [fechaElegida, setFechaElegida] = useState("");
@@ -111,7 +117,7 @@ export default function TourReserva({
   const [contacto, setContacto] = useState<Contacto>(SIN_CONTACTO);
   const [errores, setErrores] = useState<ErroresReserva>({});
   const [aviso, setAviso] = useState<Aviso>(null);
-  const [envio, setEnvio] = useState<"quieto" | "enviando" | "respaldo">("quieto");
+  const [visto, setVisto] = useState(servicio);
   const enviando = useRef(false);
   const turno = useRef(0);
   const enPagina = useRef(true);
@@ -133,6 +139,17 @@ export default function TourReserva({
     window.addEventListener("pageshow", alVolver);
     return () => window.removeEventListener("pageshow", alVolver);
   }, []);
+
+  const habiaEmpezado =
+    fechaElegida !== "" || pedidas.adultos > 0 || Object.values(contacto).some((valor) => valor.trim() !== "");
+
+  // Llegó otra agenda con la página abierta: si le cambia algo a quien ya había empezado, se le dice.
+  if (servicio && servicio !== visto) {
+    setVisto(servicio);
+    if (visto && habiaEmpezado && cambiaLoElegido(visto, servicio, pedidas, fechaElegida)) {
+      setAviso({ tipo: "cambio" });
+    }
+  }
 
   const cabecera = (
     <header className={s.reservaCabecera}>
@@ -160,8 +177,6 @@ export default function TourReserva({
   );
 
   if (!servicio || !urlIniciar || !urlAgenda) {
-    const habiaEmpezado =
-      fechaElegida !== "" || pedidas.adultos > 0 || Object.values(contacto).some((valor) => valor.trim() !== "");
     return (
       <section id="reserva" data-tour={slug} className={`${s.tour} ${s.reserva} ${s.sinAgenda} ${FUENTE_TOURS}`}>
         <div className={s.reservaLado}>
@@ -241,7 +256,7 @@ export default function TourReserva({
     enviando.current = true;
     setErrores({});
     setAviso(null);
-    setEnvio("enviando");
+    setEnvio({ con: servicio });
     const resultado = await iniciarReservaHora(urlIniciar, revision.cuerpo, pedirPorRed);
     // Se fue a otra página del sitio mientras esperaba: no se la lleva al pago.
     if (!enPagina.current) return;
@@ -276,7 +291,7 @@ export default function TourReserva({
         setEnvio("quieto");
         setAviso({ tipo: "cambio" });
       });
-      enfocar("reserva-personas-titulo");
+      enfocar("reserva-cambio");
     }
   };
 
@@ -357,13 +372,8 @@ export default function TourReserva({
       </noscript>
 
       <form className={s.hoja} onSubmit={enviar} noValidate>
-        {aviso?.tipo === "cambio" && (
-          <p role="alert" className={`${s.avisoCaja} mb-6`}>
-            {t("cambio")}
-          </p>
-        )}
         {/* Mientras se envía no se cambia nada: la respuesta tiene que ser la de lo que se está viendo. */}
-        <ol inert={envio === "enviando"} className={s.etapas}>
+        <ol inert={pendiente} className={s.etapas}>
           <Etapa numero={1} avance={avance} titulo={t("personasTitulo")} idTitulo="reserva-personas-titulo">
             {servicio.precioMenor === null ? (
               contador("adultos", t("personas"), t("cadaUna", { precio: precioAdulto }))
@@ -538,6 +548,12 @@ export default function TourReserva({
           </Etapa>
         </ol>
 
+        {/* Junto al total, que es donde se ve lo que cambió y desde donde se sigue. */}
+        {aviso?.tipo === "cambio" && (
+          <p id="reserva-cambio" tabIndex={-1} role="alert" className={`${s.avisoCaja} mt-6`}>
+            {t("cambio")}
+          </p>
+        )}
         <div className={s.total}>
           <div>
             <span className={s.nota}>
@@ -570,10 +586,10 @@ export default function TourReserva({
               variant="tour"
               size="pildora"
               multiline
-              loading={envio === "enviando"}
-              aria-disabled={envio === "enviando"}
+              loading={pendiente}
+              aria-disabled={pendiente}
             >
-              {envio === "enviando" ? t("abriendo") : envio === "respaldo" ? t("reintentar") : t("continuar")}
+              {pendiente ? t("abriendo") : envio === "respaldo" ? t("reintentar") : t("continuar")}
             </Button>
             {envio === "respaldo" && (
               <Button

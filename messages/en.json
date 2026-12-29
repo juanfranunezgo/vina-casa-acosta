@@ -1064,7 +1064,7 @@
           }
         },
         "horaTomada": "Someone else just took {hora}. Choose another time: your details are still here.",
-        "cambio": "The tour changed while you were booking. Check your choices and continue again: your details are still here.",
+        "cambio": "The tour changed while you were booking. Check your choices before you continue: your details are still here.",
         "seApago": "While you were choosing, this tour stopped taking bookings on this page.",
         "sinJavascript": "The calendar needs JavaScript, and your browser has it turned off.",
         "respaldo": {

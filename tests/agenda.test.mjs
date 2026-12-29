@@ -315,3 +315,18 @@ test("las horas de un día no se ofrecen en otro", () => {
   assert.deepEqual(A.horasDelDia(delCuatro, ""), []);
   assert.deepEqual(A.horasDelDia({ tipo: "buscando", fecha: "2027-01-04" }, "2027-01-04"), []);
 });
+
+test("se sabe cuándo una agenda nueva cambia lo elegido", () => {
+  const leer = (cambios) => A.leerAgenda(agenda(crudo({ minimo: 2, maximo: 12, precio_menor: null, dias: [1, 2, 3, 4, 5, 6, 7], primera_fecha: "2027-01-04", ultima_fecha: "2027-03-31", ...cambios }))).servicios[0];
+  const antes = leer({});
+  const cinco = { adultos: 5, menores: 0 };
+  const cambia = (cambios, personas = cinco, fecha = "2027-01-05") => A.cambiaLoElegido(antes, leer(cambios), personas, fecha);
+
+  assert.equal(cambia({}), false, "la misma agenda, leída de nuevo");
+  assert.equal(cambia({ maximo: 3 }), true, "ya no caben cinco");
+  assert.equal(cambia({ maximo: 8 }), false, "cinco todavía caben");
+  assert.equal(cambia({ minimo: 4 }, { adultos: 0, menores: 0 }), true, "sin tocarlo se veían dos");
+  assert.equal(cambia({ primera_fecha: "2027-01-06" }), true, "el día se fue");
+  assert.equal(cambia({ primera_fecha: "2027-01-06" }, cinco, ""), false, "no había elegido día");
+  assert.equal(cambia({ precio_adulto: antes.precioAdulto + 1000 }), true, "cambió el total que estaba viendo");
+});

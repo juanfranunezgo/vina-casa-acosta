@@ -8,12 +8,13 @@ import { checkoutIniciarUrl } from "@/lib/checkout";
  * La agenda leída en el navegador y compartida por la página: la portada, la reserva y la barra miran
  * la misma respuesta y se piden una sola vez.
  *
- * Se pide al abrir y cuando la persona vuelve a la pestaña, si la que hay ya tiene un minuto: así una
- * página que quedó abierta se entera de que un tour se activó o se apagó.
+ * Se pide al abrir la página, y otra vez al pasar a otro tour si la que hay ya tiene un minuto. Con la
+ * agenda al día no se sondea: si algo cambió con la página abierta, lo dicen la consulta de horas o el
+ * checkout, que revisa todo de nuevo antes de cobrar, y entonces se recarga.
  *
  * **Una falla no cambia nada** (`429`, `5xx`, plazo vencido, sin señal): sigue lo que se mostraba, que al
  * abrir es lo que trajo el servidor, y se vuelve a pedir unas pocas veces. Solo una respuesta buena sin
- * el servicio lo apaga. Con la agenda al día no se sondea.
+ * el servicio lo apaga.
  */
 
 export const urlIniciar = checkoutIniciarUrl(process.env.NEXT_PUBLIC_AFELEIA_CHECKOUT_URL);
@@ -26,68 +27,58 @@ export const VIGENCIA_MS = 60_000;
 /** Cuánto se espera después de cada falla seguida. Al terminar la lista, no se insiste más. */
 export const REINTENTOS_MS = [5_000, 15_000, 45_000];
 
-type Pestana = Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">;
-
-/** Con el reloj, la red, los plazos y la pestaña por parámetro, para probarla sin navegador. */
+/** Con el reloj, la red y los plazos por parámetro, para probarla sin navegador. */
 export function crearTiendaAgenda({
   pedir,
   ahora,
-  pestana,
   programar,
 }: {
   pedir: () => Promise<Agenda | null>;
   ahora: () => number;
-  /** Una función: en el servidor no hay `document`, y ahí nadie se suscribe. */
-  pestana: () => Pestana;
   /** Hace algo después de un plazo, y devuelve cómo cancelarlo. */
   programar: (hacer: () => void, ms: number) => () => void;
 }) {
-  /** La última respuesta buena, o `null` mientras no haya ninguna. */
+  /** La última respuesta buena, o `null` mientras no haya ninguna, y cuándo llegó. */
   let agenda: Agenda | null = null;
-  let pedidaEn = -Infinity;
-  let turno = 0;
+  let buenaEn = -Infinity;
+  /** Una sola consulta a la vez: quien pide mientras hay otra se suma a ella. */
+  let enVuelo: Promise<void> | null = null;
   let fallas = 0;
   let cancelar = () => {};
   const oyentes = new Set<() => void>();
 
-  async function consultar(): Promise<void> {
-    const mio = ++turno;
-    cancelar();
-    pedidaEn = ahora();
-    const respuesta = await pedir();
-    // Si salió otro pedido mientras tanto, manda el más nuevo.
-    if (mio !== turno) return;
-    if (respuesta === null) {
-      const espera = REINTENTOS_MS[fallas++];
-      if (espera !== undefined && oyentes.size > 0) cancelar = programar(() => void consultar(), espera);
-      return;
-    }
-    fallas = 0;
-    agenda = respuesta;
-    oyentes.forEach((oyente) => oyente());
+  function consultar(): Promise<void> {
+    enVuelo ??= pedir().then((respuesta) => {
+      enVuelo = null;
+      if (respuesta === null) {
+        const espera = REINTENTOS_MS[fallas++];
+        if (espera !== undefined && oyentes.size > 0) cancelar = programar(() => void consultar(), espera);
+        return;
+      }
+      fallas = 0;
+      buenaEn = ahora();
+      agenda = respuesta;
+      oyentes.forEach((oyente) => oyente());
+    });
+    return enVuelo;
   }
 
-  /** Un pedido nuevo, con todos sus reintentos por delante. */
+  /** Con todos los reintentos por delante. */
   const empezar = () => {
+    cancelar();
     fallas = 0;
     return consultar();
-  };
-  const vencida = () => ahora() - pedidaEn > VIGENCIA_MS;
-  const alVolver = () => {
-    if (pestana().visibilityState === "visible" && vencida()) void empezar();
   };
 
   return {
     leer: () => agenda,
     suscribir(oyente: () => void) {
-      if (oyentes.size === 0) pestana().addEventListener("visibilitychange", alVolver);
+      const primero = oyentes.size === 0;
       oyentes.add(oyente);
-      if (vencida() || fallas > 0) void empezar();
+      if (primero && ahora() - buenaEn > VIGENCIA_MS) void empezar();
       return () => {
         oyentes.delete(oyente);
-        if (oyentes.size > 0) return;
-        pestana().removeEventListener("visibilitychange", alVolver);
-        cancelar();
+        if (oyentes.size === 0) cancelar();
       };
     },
     /** Cuando el checkout dice que un servicio cambió. */
@@ -98,7 +89,6 @@ export function crearTiendaAgenda({
 const tienda = crearTiendaAgenda({
   pedir: async () => (urlAgenda ? pedirAgenda(urlAgenda, pedirPorRed) : null),
   ahora: () => performance.now(),
-  pestana: () => document,
   programar: (hacer, ms) => {
     const plazo = setTimeout(hacer, ms);
     return () => clearTimeout(plazo);

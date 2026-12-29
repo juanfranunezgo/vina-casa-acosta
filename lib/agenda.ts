@@ -373,6 +373,21 @@ export function ajustarPersonas(servicio: Servicio, personas: Personas): Persona
   return { adultos: Math.max(adultos, servicio.minimo - menores), menores };
 }
 
+/**
+ * Si una agenda nueva cambia lo que la persona ya veía en su reserva: cuántas van, el total o el día. La
+ * misma agenda leída de nuevo no es un cambio.
+ */
+export function cambiaLoElegido(antes: Servicio, ahora: Servicio, pedidas: Personas, fecha: string): boolean {
+  const eran = ajustarPersonas(antes, pedidas);
+  const son = ajustarPersonas(ahora, pedidas);
+  return (
+    eran.adultos !== son.adultos ||
+    eran.menores !== son.menores ||
+    totalOrientativo(antes, eran) !== totalOrientativo(ahora, son) ||
+    (fecha !== "" && fechaReservable(antes, fecha) && !fechaReservable(ahora, fecha))
+  );
+}
+
 /** Entre cuántas y cuántas puede ir ese tipo de persona, sin tocar a las demás y siempre con un adulto. */
 export function limitesDe(
   servicio: Servicio,

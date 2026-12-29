@@ -185,13 +185,17 @@ Afeleia**. El contrato es «Reservas por hora» del manual de conexión, en el r
 
 - **Ningún precio, hora, mínimo, máximo ni fecha está en este repo.** Los da `GET /agenda` del
   checkout. El servidor la lee para el HTML (`lib/agendaServidor.ts`, con `revalidate = 60`) y el
-  navegador la vuelve a pedir al abrir la página y al volver a la pestaña, si la que tiene ya cumplió
-  un minuto (`lib/agendaTienda.ts`). Con la agenda al día no se sondea. De ahí sale también el precio del índice, del
-  JSON-LD y de `llms.txt`.
+  navegador la vuelve a pedir al abrir la página (`lib/agendaTienda.ts`), con una sola consulta a la vez.
+  Con la agenda al día no se sondea. De ahí sale también el precio del índice, del JSON-LD y de
+  `llms.txt`.
 - **La agenda es el interruptor.** Si no trae el servicio, o el servidor no la pudo leer, la página se
   ve completa y ofrece WhatsApp, y el JSON-LD pasa de `Product` con oferta a `Service`. Cuando un
   servicio se marca «A la venta» en el panel, el selector aparece sin deploy al abrir o recargar la
-  página, o al volver a una que quedó abierta. Un servicio sin ningún día elegible en su rango también queda en WhatsApp.
+  página. Un servicio sin ningún día elegible en su rango también queda en WhatsApp.
+- **Una página que quedó abierta no se refresca sola**, a propósito: si algo cambió, lo dicen la consulta
+  de horas o `/iniciar`, que revisa todo antes de cobrar, y entonces se recarga la agenda. Si la nueva le
+  cambia a la persona el día, cuántas van o el total, se le avisa junto al total (`cambiaLoElegido`).
+  Mientras se envía, la hoja sigue con la agenda con que se envió.
 - **Una falla del navegador no le quita el formulario a nadie.** Con un `429`, un `503`, sin señal o
   pasado el plazo, sigue lo que trajo el servidor y se vuelve a pedir tres veces más (`REINTENTOS_MS`).
   Solo una respuesta buena sin el servicio lo apaga. Si falla `/iniciar`, quedan «Volver a intentar» y

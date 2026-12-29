@@ -1064,7 +1064,7 @@
           }
         },
         "horaTomada": "Outra pessoa acabou de reservar as {hora}. Escolha outro horário: seus dados continuam aqui.",
-        "cambio": "O tour mudou enquanto você reservava. Confira suas escolhas e continue de novo: seus dados continuam aqui.",
+        "cambio": "O tour mudou enquanto você reservava. Confira suas escolhas antes de continuar: seus dados continuam aqui.",
         "seApago": "Enquanto você escolhia, este tour deixou de aceitar reservas nesta página.",
         "sinJavascript": "O calendário precisa de JavaScript, e seu navegador está com ele desativado.",
         "respaldo": {
