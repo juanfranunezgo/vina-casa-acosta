@@ -377,6 +377,12 @@ no reemplaza a una pedida después; si la primera contradice al servidor se preg
 antes de decir «Avísame…»; y el refresco tras un rechazo del checkout también se entera de que la vendimia
 se despublicó. A quien la estaba reservando no se le quita el formulario: queda con las fechas cerradas.
 
+⚠️ **Pendiente antes de fines de abril de 2027.** Afeleia nunca manda `eventos: []`: cuando no hay eventos
+omite la clave, y para la web eso es «no se sabe». Pasada la última fecha, con
+`NEXT_PUBLIC_VENDIMIA_RESERVAS=abierta`, el botón dirá «Reservar» y no «Avísame de la próxima fecha». Por
+lo mismo, **para cerrar la venta de urgencia se cierran las fechas en el panel; no se despublica el
+evento**: despublicarlo no la apaga en la web.
+
 **Reservas pagadas desde la Vendimia 2027 (2026-11-22).** Dv7 lee `catalogo.eventos`, pide los datos y hace `POST /iniciar` con `{ reserva }`; el checkout de Afeleia
 revisa y cobra. Fechas, rangos, precios y cupos **no se escriben en este repo**. Sin la clave
 `eventos` (o sin `NEXT_PUBLIC_AFELEIA_CHECKOUT_URL`) la página sigue con la consulta de
